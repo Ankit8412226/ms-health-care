@@ -1,7 +1,14 @@
-"use client";
-import React, { Suspense } from "react";
-import CalculatorPage from "@/components/pages/CalculatorPage";
+import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Loader2 } from "lucide-react";
+import CalculatorPage from "@/components/pages/CalculatorPage";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Pediatric Dosage Calculator – Child Dose from Adult Dose",
+  description: "Free pediatric dose calculator using standard rules. Calculate child doses from adult standards for pharmacy study and clinical guidance.",
+  path: "/calculator",
+});
 
 export default function Page() {
   return (

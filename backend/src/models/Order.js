@@ -81,6 +81,9 @@ const orderSchema = new mongoose.Schema(
       transactionId: { type: String },
       paidAt: { type: Date },
     },
+    // Razorpay order this was paid through. Unique, so the browser callback and
+    // the webhook racing each other can never create the same order twice.
+    razorpayOrderId: { type: String, unique: true, sparse: true },
     status: {
       type: String,
       enum: ['Placed', 'Processing', 'Out for Delivery', 'Delivered', 'Cancelled'],

@@ -1,15 +1,13 @@
-"use client";
-import { Suspense } from "react";
-import DetailPage from "@/components/pages/DetailPage";
+import { notFound, permanentRedirect } from "next/navigation";
+import { getProduct } from "@/lib/seo";
+import { productHref } from "@/lib/links";
 
-export default function Page() {
-  return (
-    <Suspense fallback={
-      <div className="flex items-center justify-center min-h-[450px]">
-        <div className="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-      </div>
-    }>
-      <DetailPage />
-    </Suspense>
-  );
+// Legacy URL (/details?id=<mongo id or slug>) → permanent redirect to /product/<slug>.
+type Props = { searchParams: Promise<{ [key: string]: string | string[] | undefined }> };
+
+export default async function Page({ searchParams }: Props) {
+  const { id } = await searchParams;
+  const p = typeof id === "string" && id ? await getProduct(id) : null;
+  if (!p) notFound();
+  permanentRedirect(productHref(p));
 }

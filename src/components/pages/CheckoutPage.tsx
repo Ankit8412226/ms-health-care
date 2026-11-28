@@ -32,6 +32,7 @@ export default function CheckoutPage() {
     setActivePage,
     user,
     discountPercentage,
+    couponCode,
     uploadPrescription
   } = useApp();
 
@@ -166,7 +167,9 @@ export default function CheckoutPage() {
         return;
       }
 
-      // 1. Create order on backend to get Razorpay order_id
+      // 1. The server validates and prices the whole order (address, products,
+      //    prescription, coupon) and opens a Razorpay order for that amount —
+      //    so nothing can reject the order after the customer has paid.
       const apiPrefix = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
       const orderRes = await fetch(`${apiPrefix}/orders/razorpay-order`, {
         method: "POST",
@@ -174,7 +177,12 @@ export default function CheckoutPage() {
           "Content-Type": "application/json",
           "Authorization": user?.token ? `Bearer ${user.token}` : "",
         },
-        body: JSON.stringify({ amount: total }),
+        body: JSON.stringify({
+          addressId: selectedAddrId,
+          items: cart.map((item) => ({ productId: item.product.id, quantity: item.quantity })),
+          prescriptionUrl: selectedRxUrl || undefined,
+          couponCode,
+        }),
       });
 
       if (!orderRes.ok) {
@@ -189,7 +197,7 @@ export default function CheckoutPage() {
 
       // 2. Open Razorpay modal
       const options = {
-        key: "rzp_live_SwTSEkWxau6fbi", // Live Key ID
+        key: rzpOrder.keyId || "rzp_live_SwTSEkWxau6fbi", // public Key ID
         amount: rzpOrder.amount,
         currency: rzpOrder.currency,
         name: "Onco Life India",
@@ -197,47 +205,26 @@ export default function CheckoutPage() {
         image: "/logo-light.png",
         order_id: rzpOrder.id,
         handler: async function (response: any) {
-          // 3. Verify Razorpay Payment Signature
+          // 3. Create the order. The server verifies the payment signature
+          //    itself. If this request is lost (network drop, tab closed), the
+          //    Razorpay webhook creates the same order, so the payment is never
+          //    left without one.
+          const paymentRef = response.razorpay_payment_id;
           try {
-            const verifyRes = await fetch(`${apiPrefix}/orders/razorpay-verify`, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "Authorization": user?.token ? `Bearer ${user.token}` : "",
-              },
-              body: JSON.stringify({
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-              }),
+            const placed = await placeOrder(selectedAddrId, selectedPayment, selectedRxUrl, {
+              transactionId: paymentRef,
+              razorpayOrderId: response.razorpay_order_id,
+              razorpayPaymentId: paymentRef,
+              razorpaySignature: response.razorpay_signature,
             });
-
-            const verifyJson = await verifyRes.json();
-            if (verifyJson.success) {
-              // The signature is forwarded so the server can verify the
-              // payment itself when creating the order. It previously received
-              // only `paymentStatus: "Paid"` and took the client's word for
-              // it, which meant an order could be marked paid without any
-              // money changing hands.
-              const placed = await placeOrder(selectedAddrId, selectedPayment, selectedRxUrl, {
-                transactionId: response.razorpay_payment_id,
-                razorpayOrderId: response.razorpay_order_id,
-                razorpayPaymentId: response.razorpay_payment_id,
-                razorpaySignature: response.razorpay_signature,
-              });
-              if (!placed.success) {
-                alert(
-                  `Your payment succeeded but the order could not be saved: ${placed.message}\n\n` +
-                  `Payment reference: ${response.razorpay_payment_id}\n` +
-                  `Please contact support with this reference — you have not been charged twice.`
-                );
-              }
-            } else {
-              alert(`Payment verification failed: ${verifyJson.message}`);
+            if (!placed.success) {
+              alert(
+                `Your payment was received (reference: ${paymentRef}).\n\n` +
+                `We're confirming your order — it will appear in My Orders shortly. ` +
+                `Please don't pay again. If it doesn't appear within 30 minutes, contact support with this reference.`
+              );
+              setActivePage("dashboard");
             }
-          } catch (err) {
-            console.error("Verification error:", err);
-            alert("Network connection error verifying the payment signature.");
           } finally {
             setIsProcessingPayment(false);
           }
@@ -471,7 +458,7 @@ export default function CheckoutPage() {
                   Prescription Required for Delivery
                 </p>
                 <p className="text-gray-600 dark:text-gray-400">
-                  You can place this order now. However, please note that <strong>your order will only be delivered after you upload a valid prescription</strong>.
+                  You can place this order now. However, please note that <strong>your order will only be delivered after you upload a valid prescription</strong> — you can add it later from My Orders.
                 </p>
               </div>
             )}

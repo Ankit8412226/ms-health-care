@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const Order = require('../models/Order');
+const Checkout = require('../models/Checkout');
 const Address = require('../models/Address');
 const Product = require('../models/Product');
 const razorpay = require('../config/razorpay');
@@ -18,10 +19,13 @@ const { getPagination, paginatedResponse } = require('../utils/pagination');
  * of delivery. The client may now name a code; the server decides what, if
  * anything, it is worth.
  */
+// Must match applyCoupon in src/context/AppContext.tsx. The storefront moved to
+// 2% (and new codes) while this table still said 5%, so the total the customer
+// saw differed from the total recorded on the order.
 const COUPONS = {
-  HEALTH5: 5,
-  MSCARE5: 5,
-  REFILL5: 5,
+  HEALTH2: 2, HEALTH5: 2,
+  MSCARE2: 2, MSCARE20: 2, MSCARE5: 2,
+  REFILL2: 2, REFILL25: 2, REFILL5: 2,
 };
 
 const DELIVERY = {
@@ -62,17 +66,17 @@ const razorpaySignatureIsValid = ({ orderId, paymentId, signature }) => {
 };
 
 /**
- * @desc    Place an order
- * @route   POST /api/orders
- * @access  Private
+ * Validate and price an order from a checkout request, without saving it.
+ * Throws ApiError for anything that should stop the order. Used by both
+ * placeOrder (COD) and createRazorpayOrder (online, before payment).
  */
-const placeOrder = asyncHandler(async (req, res) => {
-  const { addressId, items, paymentMethod, prescriptionUrl, couponCode, paymentDetails } = req.body;
+const buildOrder = async (user, { addressId, items, paymentMethod, prescriptionUrl, couponCode }) => {
+  if (!Array.isArray(items) || items.length === 0) throw ApiError.badRequest('Your cart is empty');
 
   // 1. The address must exist and belong to the caller.
   const address = await Address.findById(addressId).lean();
   if (!address) throw ApiError.notFound('Delivery address not found');
-  if (address.user.toString() !== req.user._id.toString()) {
+  if (address.user.toString() !== user._id.toString()) {
     throw ApiError.forbidden('That delivery address belongs to another account');
   }
 
@@ -96,7 +100,7 @@ const placeOrder = asyncHandler(async (req, res) => {
   }
 
   const products = await Product.find({ _id: { $in: [...quantities.keys()] } })
-    .select('_id price regularPrice prescriptionRequired name')
+    .select('_id price regularPrice name')
     .lean();
 
   if (products.length !== quantities.size) {
@@ -107,24 +111,19 @@ const placeOrder = asyncHandler(async (req, res) => {
 
   let subtotal = 0;
   let productDiscount = 0;
-  let needsPrescription = false;
   const orderItems = [];
 
   for (const product of products) {
     const quantity = quantities.get(String(product._id));
     subtotal += product.price * quantity;
     productDiscount += (product.regularPrice - product.price) * quantity;
-    if (product.prescriptionRequired) needsPrescription = true;
     orderItems.push({ product: product._id, quantity });
   }
 
-  // 3. Prescription-only medicines may not be dispatched without a document.
+  // 3. Prescription is optional at checkout. Orders for prescription-only
+  //    medicines without one show as "Rx Missing" in admin and must not be
+  //    dispatched until the customer attaches one (PUT /orders/:id/prescription).
   const rxUrl = assertImageReference(prescriptionUrl, 'prescriptionUrl');
-  if (needsPrescription && !rxUrl) {
-    throw ApiError.badRequest(
-      'This order contains prescription-only medicines. Please attach a prescription before checking out.'
-    );
-  }
 
   // 4. Coupon resolved server-side.
   const coupon = resolveCoupon(couponCode);
@@ -137,8 +136,8 @@ const placeOrder = asyncHandler(async (req, res) => {
 
   const total = subtotal - couponDiscount + deliveryFee;
 
-  const order = new Order({
-    user: req.user._id,
+  return new Order({
+    user: user._id,
     items: orderItems,
     subtotal,
     discount: productDiscount + couponDiscount,
@@ -157,6 +156,80 @@ const placeOrder = asyncHandler(async (req, res) => {
     couponCode: coupon.code,
     discountPercentage: coupon.percentage,
   });
+};
+
+/**
+ * Turn a paid checkout into an Order. Idempotent: the browser callback and the
+ * Razorpay webhook may both arrive, in any order, and only one Order results.
+ * Returns null if there is no checkout for this Razorpay order.
+ */
+const finalizeCheckout = async (razorpayOrderId, razorpayPaymentId) => {
+  const checkout = await Checkout.findOne({ razorpayOrderId });
+  if (!checkout) return null;
+
+  let order = await Order.findOne({ razorpayOrderId });
+  if (!order) {
+    const { _id, orderId, ...data } = checkout.orderData;
+    order = new Order({
+      ...data,
+      razorpayOrderId,
+      paymentStatus: 'Paid',
+      paymentDetails: { transactionId: razorpayPaymentId, paidAt: new Date() },
+    });
+    try {
+      await order.save();
+    } catch (err) {
+      // Lost the race to the other path; theirs is the order.
+      if (err?.code !== 11000) throw err;
+      order = await Order.findOne({ razorpayOrderId });
+    }
+  }
+
+  if (!checkout.order) {
+    checkout.order = order._id;
+    await checkout.save();
+  }
+  return order;
+};
+
+/**
+ * @desc    Place an order
+ * @route   POST /api/orders
+ * @access  Private
+ *
+ * COD: validated, priced and saved here.
+ * Online: the order was already validated and priced when the Razorpay order
+ * was opened; here we only check the payment signature and create the Order
+ * from that checkout.
+ */
+const placeOrder = asyncHandler(async (req, res) => {
+  const { paymentMethod, paymentDetails } = req.body;
+  const isCod = String(paymentMethod).toUpperCase() === 'COD';
+
+  if (!isCod && paymentDetails?.razorpayOrderId) {
+    const checkout = await Checkout.findOne({ razorpayOrderId: paymentDetails.razorpayOrderId }).lean();
+    if (checkout) {
+      if (checkout.user.toString() !== req.user._id.toString()) {
+        throw ApiError.forbidden('This payment belongs to another account');
+      }
+      const verified = razorpaySignatureIsValid({
+        orderId: paymentDetails.razorpayOrderId,
+        paymentId: paymentDetails.razorpayPaymentId,
+        signature: paymentDetails.razorpaySignature,
+      });
+      if (!verified) {
+        throw ApiError.badRequest(
+          'Payment could not be verified. If money has left your account, your order will be confirmed automatically once Razorpay notifies us — or contact support with your payment reference.'
+        );
+      }
+      const order = await finalizeCheckout(paymentDetails.razorpayOrderId, paymentDetails.razorpayPaymentId);
+      return res.status(201).json({ success: true, message: 'Order placed successfully!', data: order });
+    }
+    // No checkout record: a storefront from before this change. Falls through to
+    // the legacy flow below.
+  }
+
+  const order = await buildOrder(req.user, req.body);
 
   // 5. Payment status is derived, never accepted from the request.
   //
@@ -177,6 +250,9 @@ const placeOrder = asyncHandler(async (req, res) => {
       throw ApiError.badRequest(
         'Payment could not be verified, so no order was created. If money has left your account, contact support with your payment reference.'
       );
+    }
+    if (await Order.exists({ 'paymentDetails.transactionId': paymentDetails.razorpayPaymentId })) {
+      throw ApiError.badRequest('This payment has already been used for an order.');
     }
 
     order.paymentStatus = 'Paid';
@@ -307,18 +383,81 @@ const createRazorpayOrder = asyncHandler(async (req, res) => {
     );
   }
 
-  const amount = Number(req.body.amount);
-  if (!Number.isFinite(amount) || amount <= 0) {
-    throw ApiError.badRequest('Invalid transaction amount');
+  // Legacy storefront: sends only { amount }. Kept so old browser tabs keep
+  // working during a deploy; remove once the new storefront is live.
+  if (!Array.isArray(req.body.items)) {
+    const amount = Number(req.body.amount);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      throw ApiError.badRequest('Invalid transaction amount');
+    }
+    const rzpOrder = await razorpay.orders.create({
+      amount: Math.round(amount * 100), // paise
+      currency: 'INR',
+      receipt: `rcpt_${req.user._id}_${Date.now()}`.slice(0, 40),
+    });
+    return res.status(200).json({ success: true, data: rzpOrder });
   }
 
+  // Validate and price BEFORE the customer pays. Anything that would reject the
+  // order (missing prescription, unavailable product, bad address) fails here,
+  // while no money has moved. Previously these checks ran only after payment,
+  // so a rejected order meant a captured payment with no order.
+  const order = await buildOrder(req.user, { ...req.body, paymentMethod: 'Online' });
+  const amount = Math.round(order.total * 100); // paise — charged amount is set by the server
+
   const rzpOrder = await razorpay.orders.create({
-    amount: Math.round(amount * 100), // paise
+    amount,
     currency: 'INR',
     receipt: `rcpt_${req.user._id}_${Date.now()}`.slice(0, 40),
+    notes: { userId: String(req.user._id), address: String(req.body.addressId) },
   });
 
-  return res.status(200).json({ success: true, data: rzpOrder });
+  await Checkout.create({
+    razorpayOrderId: rzpOrder.id,
+    user: req.user._id,
+    amount,
+    orderData: order.toObject({ depopulate: true }),
+  });
+
+  return res.status(200).json({
+    success: true,
+    data: { ...rzpOrder, keyId: env.razorpay.keyId, total: order.total },
+  });
+});
+
+/**
+ * @desc    Razorpay webhook — creates the order even if the customer's browser
+ *          never returns after paying (tab closed, UPI app switch, network drop).
+ * @route   POST /api/orders/razorpay-webhook
+ * @access  Public, authenticated by Razorpay's webhook signature
+ *
+ * Configure in Razorpay Dashboard → Settings → Webhooks with events
+ * `payment.captured` and `order.paid`, and set RAZORPAY_WEBHOOK_SECRET.
+ */
+const razorpayWebhook = asyncHandler(async (req, res) => {
+  const secret = env.razorpay.webhookSecret;
+  if (!secret) throw ApiError.serviceUnavailable('RAZORPAY_WEBHOOK_SECRET is not set');
+
+  const signature = String(req.get('x-razorpay-signature') || '');
+  const expected = crypto.createHmac('sha256', secret).update(req.rawBody || '').digest('hex');
+  const a = Buffer.from(expected, 'utf8');
+  const b = Buffer.from(signature, 'utf8');
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    throw ApiError.badRequest('Invalid webhook signature');
+  }
+
+  const { event, payload } = req.body || {};
+  const payment = payload?.payment?.entity;
+  const razorpayOrderId = payload?.order?.entity?.id || payment?.order_id;
+
+  let order = null;
+  if ((event === 'payment.captured' || event === 'order.paid') && razorpayOrderId && payment?.id) {
+    order = await finalizeCheckout(razorpayOrderId, payment.id);
+    if (!order) console.warn(`[razorpay-webhook] ${event} for ${razorpayOrderId} has no checkout record`);
+  }
+
+  // Always 200 for a correctly signed event, so Razorpay doesn't retry ones we ignore.
+  return res.status(200).json({ success: true, handled: Boolean(order) });
 });
 
 /**
@@ -382,5 +521,6 @@ module.exports = {
   updateOrderStatus,
   createRazorpayOrder,
   verifyRazorpayPayment,
+  razorpayWebhook,
   updateOrderPrescription,
 };

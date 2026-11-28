@@ -1,20 +1,23 @@
 "use client";
+import Link from "next/link";
 import { useApp } from "@/context/AppContext";
+import { productHref } from "@/lib/links";
 import { Product } from "@/types";
 import { Heart, ShoppingCart, Star, Eye, ShieldCheck } from "lucide-react";
 import SafeImage from "@/components/SafeImage";
 import { IMAGE_WIDTHS } from "@/lib/imageUrl";
 
 export default function ProductCard({ product }: { product: Product }) {
-  const { addToCart, wishlist, toggleWishlist, setActivePage, setSelectedProductId } = useApp();
+  const { addToCart, wishlist, toggleWishlist, setSelectedProductId } = useApp();
   const isWished = wishlist.includes(product.id);
   const discount = (product.regularPrice > product.price && product.regularPrice > 0)
     ? Math.round(((product.regularPrice - product.price) / product.regularPrice) * 100)
     : 0;
 
+  const href = productHref(product);
   const handleView = () => {
     setSelectedProductId(product.id);
-    setActivePage("details", `id=${product.id}`);
+    window.scrollTo({ top: 0 });
   };
 
   return (
@@ -42,7 +45,7 @@ export default function ProductCard({ product }: { product: Product }) {
       </button>
 
       {/* Image */}
-      <button onClick={handleView} className="relative w-full aspect-square bg-gray-50/50 dark:bg-gray-900/30 overflow-hidden flex items-center justify-center p-4 border-b border-gray-50/80 dark:border-gray-900/40">
+      <Link href={href} onClick={handleView} aria-label={product.name} className="relative w-full aspect-square bg-gray-50/50 dark:bg-gray-900/30 overflow-hidden flex items-center justify-center p-4 border-b border-gray-50/80 dark:border-gray-900/40">
         <div className="relative w-full h-full transition-transform duration-500 group-hover:scale-105">
           <SafeImage
             src={product.image}
@@ -64,16 +67,16 @@ export default function ProductCard({ product }: { product: Product }) {
             ON SALE
           </div>
         )}
-      </button>
+      </Link>
 
       {/* Info */}
       <div className="p-4 flex flex-col items-start text-left">
         <div className="text-[9px] text-emerald-600 dark:text-emerald-400 font-black uppercase tracking-widest mb-1.5">{product.manufacturer}</div>
-        <button onClick={handleView} className="text-left block w-full">
+        <Link href={href} onClick={handleView} className="text-left block w-full">
           <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200 line-clamp-2 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors leading-snug min-h-[38px]">
             {product.name}
           </h3>
-        </button>
+        </Link>
         <div className="text-[10px] text-gray-400 font-medium mt-1">{product.packSize}</div>
         {product.shortDescription && (
           <p className="text-[11px] text-gray-500 dark:text-gray-405 line-clamp-2 mt-1.5 leading-normal font-medium">

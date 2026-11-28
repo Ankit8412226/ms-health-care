@@ -1,7 +1,8 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
-import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { useApp } from "@/context/AppContext";
+import { categoryHref } from "@/lib/links";
 import { Product } from "@/types";
 import ProductCard from "@/components/ProductCard";
 import {
@@ -9,19 +10,17 @@ import {
 } from "lucide-react";
 import SafeImage from "@/components/SafeImage";
 
-export default function DetailPage() {
-  const { selectedProductId, addToCart, wishlist, toggleWishlist, setActivePage, products, getProductById, user } = useApp();
-  const searchParams = useSearchParams();
-  const idParam = searchParams.get("id");
-  const currentProductId = idParam || selectedProductId || (products && products[0]?.id) || "";
+// The product is fetched on the server (app/product/[slug]/page.tsx) and passed in,
+// so its full content is in the initial HTML for search engines.
+export default function DetailPage({ initialProduct, related = [] }: { initialProduct: Product; related?: Product[] }) {
+  const { addToCart, wishlist, toggleWishlist, setActivePage, products, user } = useApp();
 
   const [activeTab, setActiveTab] = useState<"desc" | "benefits" | "use" | "side">("desc");
   const [quantity, setQuantity] = useState(1);
   const [isZoomed, setIsZoomed] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [product, setProduct] = useState<Product | null>(null);
-  const [selectedImage, setSelectedImage] = useState<string>("");
-  const [loadingDetail, setLoadingDetail] = useState(true);
+  const [product, setProduct] = useState<Product>(initialProduct);
+  const [selectedImage, setSelectedImage] = useState<string>(initialProduct.image);
 
   // Product Reviews States
   const [reviewsList, setReviewsList] = useState<any[]>([]);
@@ -37,10 +36,12 @@ export default function DetailPage() {
 
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
 
+  const reviewProductId = product.id;
+
   const fetchReviews = useCallback(async () => {
-    if (!currentProductId) return;
+    if (!reviewProductId) return;
     try {
-      const res = await fetch(`${API_URL}/reviews/${currentProductId}`);
+      const res = await fetch(`${API_URL}/reviews/${reviewProductId}`);
       if (res.ok) {
         const json = await res.json();
         if (json.success && json.data) {
@@ -52,15 +53,15 @@ export default function DetailPage() {
     } finally {
       setLoadingReviews(false);
     }
-  }, [currentProductId, API_URL]);
+  }, [reviewProductId, API_URL]);
 
   const checkEligibility = useCallback(async () => {
-    if (!currentProductId || !user || !user.token) {
+    if (!reviewProductId || !user || !user.token) {
       setIsEligible(false);
       return;
     }
     try {
-      const res = await fetch(`${API_URL}/reviews/${currentProductId}/eligible`, {
+      const res = await fetch(`${API_URL}/reviews/${reviewProductId}/eligible`, {
         headers: {
           Authorization: `Bearer ${user.token}`
         }
@@ -72,12 +73,12 @@ export default function DetailPage() {
     } catch (err) {
       console.error("Error checking review eligibility:", err);
     }
-  }, [currentProductId, user, API_URL]);
+  }, [reviewProductId, user, API_URL]);
 
   useEffect(() => {
     fetchReviews();
     checkEligibility();
-  }, [currentProductId, fetchReviews, checkEligibility]);
+  }, [reviewProductId, fetchReviews, checkEligibility]);
 
   const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,7 +90,7 @@ export default function DetailPage() {
     setReviewError("");
     setSubmittingReview(true);
     try {
-      const res = await fetch(`${API_URL}/reviews/${currentProductId}`, {
+      const res = await fetch(`${API_URL}/reviews/${reviewProductId}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -127,50 +128,8 @@ export default function DetailPage() {
     }
   };
 
-  useEffect(() => {
-    if (!currentProductId) return;
-
-    const preloaded = (products || []).find((p) => p.id === currentProductId);
-    if (preloaded) {
-      setProduct(preloaded);
-      setSelectedImage(preloaded.image);
-      setLoadingDetail(false);
-    } else {
-      setLoadingDetail(true);
-    }
-
-    getProductById(currentProductId).then((fetched) => {
-      if (fetched) {
-        setProduct(fetched);
-        setSelectedImage(fetched.image);
-      }
-      setLoadingDetail(false);
-    });
-  }, [currentProductId, products, getProductById]);
-
-  const sourceProducts = products || [];
-
-  if (loadingDetail && !product) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
-
-  if (!product) {
-    return (
-      <div className="text-center py-16">
-        <p className="text-lg text-gray-400 font-semibold">Product not found.</p>
-        <button
-          onClick={() => setActivePage("shop")}
-          className="mt-4 px-6 py-2.5 bg-emerald-650 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition-all cursor-pointer"
-        >
-          Go to Shop
-        </button>
-      </div>
-    );
-  }
+  // Server-provided related products first (crawlable), then whatever the client has loaded.
+  const sourceProducts = [...related, ...(products || []).filter((p) => !related.some((r) => r.id === p.id))];
 
   const isWished = wishlist.includes(product.id);
   const discount = (product.regularPrice > product.price && product.regularPrice > 0)
@@ -265,13 +224,21 @@ export default function DetailPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
       {/* Breadcrumbs */}
-      <div className="flex items-center gap-2 text-xs text-gray-500 mb-6">
-        <button onClick={() => setActivePage("home")} className="hover:text-emerald-600">Home</button>
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-gray-500 mb-6">
+        <Link href="/" className="hover:text-emerald-600">Home</Link>
         <span>/</span>
-        <button onClick={() => setActivePage("shop")} className="hover:text-emerald-600">Shop</button>
+        <Link href="/shop" className="hover:text-emerald-600">Shop</Link>
         <span>/</span>
+        {product.category && (
+          <>
+            <Link href={categoryHref(product.category)} className="hover:text-emerald-600 capitalize">
+              {product.categoryName || product.category}
+            </Link>
+            <span>/</span>
+          </>
+        )}
         <span className="text-gray-700 dark:text-gray-300 truncate max-w-[200px]">{product.name}</span>
-      </div>
+      </nav>
 
       <div className="grid lg:grid-cols-12 gap-8 mb-12">
         {/* Images Column */}
@@ -468,30 +435,32 @@ export default function DetailPage() {
         </div>
 
         <div className="py-6 text-sm text-gray-600 dark:text-gray-400 leading-relaxed max-w-4xl space-y-4">
-          {activeTab === "desc" && (
-            <div className="space-y-4">
-              <p>{product.description}</p>
-              <div className="bg-amber-50 dark:bg-amber-950/30 p-4 rounded-xl border border-amber-200 dark:border-amber-900/50 flex gap-3 text-amber-800 dark:text-amber-300">
-                <AlertCircle className="w-5 h-5 flex-shrink-0" />
-                <p className="text-xs">
-                  <strong>Safety Advice:</strong> Clinical medicines should only be consumed as advised by registered healthcare practitioners. Never exceed standard doses.
-                </p>
-              </div>
+          <div hidden={activeTab !== "desc"} className="space-y-4">
+            <h2 className="sr-only">{product.name} – Description</h2>
+            <p>{product.description}</p>
+            <div className="bg-amber-50 dark:bg-amber-950/30 p-4 rounded-xl border border-amber-200 dark:border-amber-900/50 flex gap-3 text-amber-800 dark:text-amber-300">
+              <AlertCircle className="w-5 h-5 flex-shrink-0" />
+              <p className="text-xs">
+                <strong>Safety Advice:</strong> Clinical medicines should only be consumed as advised by registered healthcare practitioners. Never exceed standard doses.
+              </p>
             </div>
-          )}
-          {activeTab === "benefits" && (
+          </div>
+          <div hidden={activeTab !== "benefits"}>
+            <h2 className="sr-only">Benefits of {product.name}</h2>
             <p>{product.benefits}</p>
-          )}
-          {activeTab === "use" && (
+          </div>
+          <div hidden={activeTab !== "use"}>
+            <h2 className="sr-only">How to use {product.name}</h2>
             <p>{product.howToUse}</p>
-          )}
-          {activeTab === "side" && (
+          </div>
+          <div hidden={activeTab !== "side"}>
+            <h2 className="sr-only">Side effects of {product.name}</h2>
             <ul className="list-disc pl-5 space-y-2 text-red-600 dark:text-red-400">
               {product.sideEffects.map((s) => (
                 <li key={s}>{s}</li>
               ))}
             </ul>
-          )}
+          </div>
         </div>
       </div>
 

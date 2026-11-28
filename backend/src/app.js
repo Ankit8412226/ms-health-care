@@ -55,7 +55,11 @@ app.options(/.*/, cors(corsOptions));
 // prescription photo and every product image with a 413 long before the
 // request reached a controller. Image bytes now go straight from the browser
 // to Cloudinary, so this ceiling only has to cover JSON documents.
-app.use(express.json({ limit: env.jsonBodyLimit }));
+app.use(express.json({
+  limit: env.jsonBodyLimit,
+  // Keep the exact bytes: the Razorpay webhook signature is computed over them.
+  verify: (req, _res, buf) => { req.rawBody = buf; },
+}));
 app.use(express.urlencoded({ extended: true, limit: env.jsonBodyLimit }));
 
 // ── Database ──────────────────────────────────────────────────────────────

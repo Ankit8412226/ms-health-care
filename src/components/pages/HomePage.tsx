@@ -1,6 +1,8 @@
 "use client";
 import { useState, useRef, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
+import { blogHref, productHref } from "@/lib/links";
 import { Product } from "@/types";
 import ProductCard from "@/components/ProductCard";
 import { useProductSearch } from "@/lib/useProductSearch";
@@ -311,6 +313,7 @@ const TESTIMONIALS = [
 
 export default function HomePage() {
   const { setActivePage, setSelectedProductId, products, categories, blogs, subscribeNewsletter } = useApp();
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
@@ -525,7 +528,7 @@ export default function HomePage() {
                               {heroResults.map((p) => (
                                 <button
                                   key={p.id}
-                                  onClick={() => { setSelectedProductId(p.id); setActivePage("details", `id=${p.id}`); setHeroQ(""); closeHero(); }}
+                                  onClick={() => { setSelectedProductId(p.id); router.push(productHref(p)); setHeroQ(""); closeHero(); }}
                                   className="w-full flex items-center gap-3 px-4 py-3 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30 transition-colors text-left group cursor-pointer"
                                 >
                                   <div className="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 border border-gray-100 dark:border-gray-800 shadow-sm bg-white">
@@ -954,44 +957,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Schema.org JSON-LD for Local Pharmacy (SEO) */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Pharmacy",
-            "name": "Onco Life India Online Pharmacy",
-            "image": "https://www.oncolifeindia.com/image.png",
-            "@id": "https://www.oncolifeindia.com",
-            "url": "https://www.oncolifeindia.com",
-            "telephone": "+91 95402 94099",
-            "address": {
-              "@type": "PostalAddress",
-              "streetAddress": "Office Add. PRA-05A, Ground Floor, Pratap Nagar Metro Station",
-              "addressLocality": "Delhi",
-              "addressRegion": "Delhi",
-              "postalCode": "110007",
-              "addressCountry": "IN"
-            },
-            "openingHoursSpecification": {
-              "@type": "OpeningHoursSpecification",
-              "dayOfWeek": [
-                "Monday",
-                "Tuesday",
-                "Wednesday",
-                "Thursday",
-                "Friday",
-                "Saturday",
-                "Sunday"
-              ],
-              "opens": "00:00",
-              "closes": "23:59"
-            }
-          })
-        }}
-      />
-
       {/* ===== WHY CHOOSE US ===== */}
       <section className="py-16 bg-white dark:bg-gray-950">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -1236,7 +1201,7 @@ export default function HomePage() {
             {blogs.slice(0, 3).map((blog) => (
               <div
                 key={blog.id}
-                onClick={() => setActivePage("blog")}
+                onClick={() => router.push(blogHref(blog))}
                 className="group bg-slate-50/50 dark:bg-gray-900/60 border border-slate-200/80 dark:border-gray-800 rounded-3xl overflow-hidden hover:shadow-xl hover:shadow-emerald-500/5 transition-all duration-300 flex flex-col cursor-pointer"
               >
                 {/* Featured Image or Gradient Badge for Text-Only Blogs */}

@@ -1,6 +1,9 @@
-"use client";
-import React, { Suspense } from "react";
+import type { Metadata } from "next";
+import { Suspense } from "react";
 import DashboardPage from "@/components/pages/DashboardPage";
+import { NOINDEX } from "@/lib/seo";
+
+export const metadata: Metadata = { title: "My Account", ...NOINDEX };
 
 export default function Page() {
   return (

@@ -3,6 +3,36 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/context/AppContext";
 import ConditionalConsumerLayout from "@/components/layout/ConditionalConsumerLayout";
+import JsonLd from "@/components/JsonLd";
+import { SITE_URL, SITE_NAME, getAllCategories } from "@/lib/seo";
+
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Pharmacy",
+  "@id": `${SITE_URL}/#organization`,
+  name: SITE_NAME,
+  legalName: "Onco Life India Pvt. Ltd.",
+  url: SITE_URL,
+  logo: `${SITE_URL}/logo-light.png`,
+  image: `${SITE_URL}/image.png`,
+  telephone: "+91-95402-94099",
+  email: "support@oncolifeindia.com",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "PRA-05A, Ground Floor, Pratap Nagar Metro Station",
+    addressLocality: "Delhi",
+    addressRegion: "Delhi",
+    postalCode: "110007",
+    addressCountry: "IN",
+  },
+  areaServed: { "@type": "Country", name: "India" },
+  openingHoursSpecification: {
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    opens: "00:00",
+    closes: "23:59",
+  },
+};
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -32,9 +62,6 @@ export const metadata: Metadata = {
   creator: "Onco Life India",
   publisher: "Onco Life India Pvt. Ltd.",
   metadataBase: new URL("https://www.oncolifeindia.com"),
-  alternates: {
-    canonical: "/",
-  },
   icons: {
     icon: "/favicon.ico",
   },
@@ -76,16 +103,18 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  verification: {
-    google: "your-google-verification-code",
-  },
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION && {
+    verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION },
+  }),
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const categories = await getAllCategories();
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body>
-        <AppProvider>
+        <JsonLd data={organizationJsonLd} />
+        <AppProvider initialCategories={categories}>
           <ConditionalConsumerLayout>
             {children}
           </ConditionalConsumerLayout>

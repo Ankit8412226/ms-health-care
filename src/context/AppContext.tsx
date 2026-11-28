@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Product, Category, Blog } from "@/types";
+import { mapApiProduct } from "@/lib/products";
 
 // ── API Base URL ────────────────────────────────────────────────────────
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
@@ -177,36 +178,6 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-// ── Helper: Map MongoDB doc → frontend Product ──────────────────────────
-function mapApiProduct(p: Record<string, unknown>): Product {
-  return {
-    id: (p._id as string) || (p.id as string) || "",
-    name: (p.name as string) || "",
-    slug: (p.slug as string) || "",
-    description: (p.description as string) || "",
-    shortDescription: (p.shortDescription as string) || "",
-    price: (p.price as number) || 0,
-    regularPrice: (p.regularPrice as number) || 0,
-    onSale: (p.onSale as boolean) || false,
-    rating: (p.rating as number) || 0,
-    reviewCount: (p.reviewCount as number) || 0,
-    category: (p.category as string) || "",
-    categoryName: (p.categoryName as string) || "",
-    brand: (p.brand as string) || "",
-    images: (p.images as Product["images"]) || [],
-    image: (p.image as string) || "",
-    salt: (p.salt as string) || "",
-    dosage: (p.dosage as string) || "",
-    manufacturer: (p.manufacturer as string) || "",
-    prescriptionRequired: (p.prescriptionRequired as boolean) || false,
-    packSize: (p.packSize as string) || "",
-    storage: (p.storage as string) || "",
-    howToUse: (p.howToUse as string) || "",
-    sideEffects: (p.sideEffects as string[]) || [],
-    benefits: (p.benefits as string) || "",
-  };
-}
-
 // ── Helper: Map MongoDB doc → frontend Blog ─────────────────────────────
 function mapApiBlog(b: Record<string, any>): Blog {
   return {
@@ -266,13 +237,34 @@ const CATEGORY_ICON_MAP: Record<string, string> = {
   anaesthetics: "Moon",
 };
 
-export function AppProvider({ children }: { children: React.ReactNode }) {
+function mapApiCategories(raw: Record<string, unknown>[]): Category[] {
+  const allCat = { id: "all", name: "All Products", icon: "LayoutGrid" };
+  const mapped = raw.map((c) => ({
+    id: (c.slug as string) || (c._id as string),
+    name: c.name as string,
+    icon: CATEGORY_ICON_MAP[(c.slug as string) || ""] || (c.icon as string) || "LayoutGrid",
+  }));
+  return [allCat, ...mapped];
+}
+
+// `initialCategories` comes from the server layout so category links are in the
+// first HTML response (crawlable) instead of appearing only after a client fetch.
+export function AppProvider({
+  children,
+  initialCategories,
+}: {
+  children: React.ReactNode;
+  initialCategories?: Record<string, unknown>[];
+}) {
   const pathname = usePathname();
   const router = useRouter();
 
   const getActivePageFromPath = (path: string): PageName => {
     const cleanPath = path.replace(/^\//, "");
     if (!cleanPath) return "home";
+    if (cleanPath.startsWith("product/")) return "details";
+    if (cleanPath.startsWith("category/")) return "shop";
+    if (cleanPath.startsWith("blog/")) return "blog";
     const validPages: PageName[] = [
       "home", "shop", "details", "cart", "checkout", "success",
       "dashboard", "auth", "upload",
@@ -288,7 +280,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // ── State ─────────────────────────────────────────────────────────────
   const [products, setProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [categories, setCategories] = useState<Category[]>(() =>
+    initialCategories?.length ? mapApiCategories(initialCategories) : []
+  );
   const [loading, setLoading] = useState(true);
   const [selectedProductId, setSelectedProductId] = useState<string>("");
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -389,13 +383,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (res.ok) {
         const json = await res.json();
         if (json.success && json.data) {
-          const allCat = { id: "all", name: "All Products", icon: "LayoutGrid" };
-          const mapped = json.data.map((c: Record<string, unknown>) => ({
-            id: (c.slug as string) || (c._id as string),
-            name: c.name as string,
-            icon: CATEGORY_ICON_MAP[(c.slug as string) || ""] || (c.icon as string) || "LayoutGrid",
-          }));
-          setCategories([allCat, ...mapped]);
+          setCategories(mapApiCategories(json.data));
         }
       }
     } catch (err) {

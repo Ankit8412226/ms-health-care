@@ -11,6 +11,7 @@ import {
   Activity, Loader2
 } from "lucide-react";
 import { useProductSearch } from "@/lib/useProductSearch";
+import { productHref } from "@/lib/links";
 
 
 const TRENDING_SEARCHES = ["Paracetamol", "Vitamin D3", "Metformin", "Omron BP Monitor", "Cetaphil"];
@@ -71,6 +72,7 @@ function SearchDropdown({
   setSelectedProductId,
 }: SearchDropdownProps) {
   const { categories } = useApp();
+  const router = useRouter();
   return (
     <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl shadow-black/10 dark:shadow-black/40 overflow-hidden z-[200] animate-scale-in">
       {/* ── Idle state: show trending + categories ── */}
@@ -159,7 +161,7 @@ function SearchDropdown({
                     type="button"
                     onClick={() => {
                       setSelectedProductId(p.id);
-                      setActivePage("details", `id=${p.id}`);
+                      router.push(productHref(p));
                       closeDropdown();
                     }}
                     className="w-full flex items-center gap-3 px-4 py-3 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30 transition-colors text-left group"

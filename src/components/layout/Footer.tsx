@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { useApp } from "@/context/AppContext";
+import { categoryHref } from "@/lib/links";
 import { Heart, Mail, Phone, MapPin, Shield, Truck, Clock, CreditCard } from "lucide-react";
 import Image from "next/image";
 
@@ -104,9 +106,9 @@ export default function Footer() {
                 { label: "Refund & Returns Policy", page: "refund-returns" as const },
               ].map(({ label, page }) => (
                 <li key={label}>
-                  <button onClick={() => setActivePage(page)} className="text-sm text-gray-400 hover:text-emerald-400 transition-colors">
+                  <Link href={`/${page}`} className="text-sm text-gray-400 hover:text-emerald-400 transition-colors">
                     {label}
-                  </button>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -118,15 +120,15 @@ export default function Footer() {
             <ul className="space-y-2.5">
               {(categories || [])
                 .filter((c) => c.id !== "all")
-                .slice(0, 4)
+                .slice(0, 10)
                 .map((cat) => (
                   <li key={cat.id}>
-                    <button
-                      onClick={() => setActivePage("shop", `category=${cat.id}`)}
+                    <Link
+                      href={categoryHref(cat.id)}
                       className="text-sm text-gray-400 hover:text-emerald-400 transition-colors text-left"
                     >
                       {cat.name}
-                    </button>
+                    </Link>
                   </li>
                 ))}
             </ul>

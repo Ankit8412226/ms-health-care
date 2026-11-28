@@ -4,6 +4,8 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import Image from "next/image";
 import SafeImage from "@/components/SafeImage";
+import ArticleBody from "@/components/ArticleBody";
+import { blogHref } from "@/lib/links";
 import {
   Search, BookOpen, Clock, User, ArrowRight, X,
   Share2, Heart, Sparkles, Calendar, MessageSquare, ChevronRight
@@ -11,6 +13,7 @@ import {
 
 interface Article {
   id: number | string;
+  slug?: string;
   title: string;
   category: string;
   readTime: string;
@@ -145,6 +148,7 @@ export default function BlogPage() {
     }
     return blogs.map((b, idx) => ({
       id: b.id || `blog-${idx}`,
+      slug: b.slug || undefined,
       title: b.title,
       category: b.category || "General",
       readTime: b.readTime || "5 min read",
@@ -189,7 +193,7 @@ export default function BlogPage() {
   useEffect(() => {
     const articleIdParam = searchParams.get("id");
     if (articleIdParam !== null) {
-      const article = allArticles.find((a) => String(a.id) === articleIdParam);
+      const article = allArticles.find((a) => String(a.id) === articleIdParam || a.slug === articleIdParam);
       if (article) {
         setSelectedArticle(article);
       }
@@ -208,8 +212,13 @@ export default function BlogPage() {
   };
 
   const handleOpenArticle = (article: Article) => {
+    // Published posts have their own indexable page.
+    if (article.slug) {
+      router.push(blogHref(article));
+      return;
+    }
     const newParams = new URLSearchParams(window.location.search);
-    newParams.set("id", article.id.toString());
+    newParams.set("id", article.slug || article.id.toString());
     router.push(`/blog?${newParams.toString()}`);
   };
 
@@ -248,13 +257,14 @@ export default function BlogPage() {
         
         <div className="relative z-10 grid lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-6 text-left flex flex-col items-start">
+            <h1 className="sr-only">Onco Life India Health &amp; Cancer Care Blog</h1>
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-bold bg-white/10 backdrop-blur-md border border-white/20 text-emerald-300 uppercase tracking-widest">
               <Sparkles className="w-3.5 h-3.5 text-emerald-300 animate-pulse" />
               Featured Clinical Article
             </span>
-            <h1 className="text-3xl sm:text-5xl font-black leading-tight tracking-tight text-white">
+            <h2 className="text-3xl sm:text-5xl font-black leading-tight tracking-tight text-white">
               {featuredArticle.title}
-            </h1>
+            </h2>
             <p className="text-gray-300 text-sm sm:text-base leading-relaxed font-medium">
               {featuredArticle.desc}
             </p>
@@ -491,40 +501,7 @@ export default function BlogPage() {
               </div>
 
               {/* Main Content Paragraphs */}
-              <article className="prose dark:prose-invert max-w-none text-gray-700 dark:text-gray-350 text-sm sm:text-base leading-relaxed space-y-5 font-medium">
-                {selectedArticle.content.split("\n\n").map((para, i) => {
-                  if (para.startsWith("###")) {
-                    return (
-                      <h3 key={i} className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white pt-4 tracking-tight">
-                        {para.replace("###", "").trim()}
-                      </h3>
-                    );
-                  }
-                  if (para.startsWith("1.") || para.startsWith("*")) {
-                    const lines = para.split("\n");
-                    return (
-                      <ul key={i} className="list-disc pl-6 space-y-2">
-                        {lines.map((line, li) => {
-                          const cleanLine = line.replace(/^\d+\.\s+\*\*/, "").replace(/^\*\s+\*\*/, "").replace(/^\*/, "").replace(/^\d+\./, "").trim();
-                          // split by first "**" check to highlight bold sub-headings
-                          const isBold = line.includes("**");
-                          if (isBold) {
-                            const parts = cleanLine.split("**");
-                            return (
-                              <li key={li}>
-                                <strong className="text-gray-900 dark:text-white">{parts[0]}</strong>
-                                {parts[1]}
-                              </li>
-                            );
-                          }
-                          return <li key={li}>{cleanLine}</li>;
-                        })}
-                      </ul>
-                    );
-                  }
-                  return <p key={i}>{para}</p>;
-                })}
-              </article>
+              <ArticleBody content={selectedArticle.content} />
 
               {/* Tags and sharing */}
               <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-gray-100 dark:border-gray-850">

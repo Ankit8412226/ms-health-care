@@ -59,6 +59,9 @@ module.exports = {
     get configured() {
       return Boolean(this.keyId && this.keySecret);
     },
+    // From Razorpay Dashboard → Settings → Webhooks. Required for the webhook
+    // endpoint that creates orders when the customer's browser never returns.
+    webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || '',
   },
 
   shiprocket: {

@@ -7,6 +7,7 @@ const {
   updateOrderStatus,
   createRazorpayOrder,
   verifyRazorpayPayment,
+  razorpayWebhook,
   updateOrderPrescription,
 } = require('../controllers/orderController');
 const { protect, adminOnly } = require('../middleware/authMiddleware');
@@ -27,6 +28,10 @@ router.post('/razorpay-order', protect, createRazorpayOrder);
 // Verify Razorpay signature
 // @route   POST /api/orders/razorpay-verify
 router.post('/razorpay-verify', protect, verifyRazorpayPayment);
+
+// Razorpay server-to-server notification (no user token; signed by Razorpay)
+// @route   POST /api/orders/razorpay-webhook
+router.post('/razorpay-webhook', razorpayWebhook);
 
 // Admin-only list of all orders
 // @route   GET /api/orders
