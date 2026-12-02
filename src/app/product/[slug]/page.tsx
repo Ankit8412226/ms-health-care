@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 import DetailPage from "@/components/pages/DetailPage";
+import { parseSalt, rankBySalt } from "@/lib/salt";
 import JsonLd from "@/components/JsonLd";
 import { mapApiProduct } from "@/lib/products";
 import { categoryHref, productHref } from "@/lib/links";
@@ -48,10 +49,18 @@ export default async function Page({ params }: Props) {
   // Requested by Mongo id or an old slug → 308 to the canonical slug URL.
   if (p.slug && decodeURIComponent(slug) !== p.slug) permanentRedirect(productHref(p));
 
-  // Same-category products: shown as "Similar Products" and give crawlers more links to follow.
-  const related = p.category
-    ? (await getProductPage({ category: p.category, limit: 9, sort: "popular" })).data.filter((r) => r._id !== p._id)
-    : [];
+  // "Similar Products" = substitutes with the same salt, searched across the
+  // whole catalogue (the search term is the composition's most selective word,
+  // then rankBySalt keeps only exact ingredient matches, same strength first).
+  // Same-category products are fetched as well: shown when no substitute
+  // exists, and either way they give crawlers more links to follow.
+  const salt = parseSalt(p.salt, p.dosage);
+  const [saltPage, categoryPage] = await Promise.all([
+    salt.searchTerm ? getProductPage({ search: salt.searchTerm, limit: 100, sort: "popular" }) : null,
+    p.category ? getProductPage({ category: p.category, limit: 9, sort: "popular" }) : null,
+  ]);
+  const similar = rankBySalt(p, saltPage?.data ?? []).slice(0, 8);
+  const related = (categoryPage?.data ?? []).filter((r) => r._id !== p._id && !similar.some((s) => s._id === r._id));
 
   const url = `${SITE_URL}${productHref(p)}`;
   const jsonLd = [
@@ -99,6 +108,7 @@ export default async function Page({ params }: Props) {
       <DetailPage
         key={p._id}
         initialProduct={mapApiProduct(p as unknown as Record<string, unknown>)}
+        similar={similar.map((r) => mapApiProduct(r as unknown as Record<string, unknown>))}
         related={related.slice(0, 8).map((r) => mapApiProduct(r as unknown as Record<string, unknown>))}
       />
     </>

@@ -1,67 +1,39 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { parseSalt, rankBySalt } from "@/lib/salt";
 import { useApp } from "@/context/AppContext";
 import { Product } from "@/types";
 import { Check, ShoppingBag, ArrowRight, X, Sparkles, Star, Plus } from "lucide-react";
 import SafeImage from "@/components/SafeImage";
 
 export default function AddedToCartModal() {
-  const { addedProduct, setAddedProduct, addToCart, cart, setActivePage, products } = useApp();
+  const { addedProduct, setAddedProduct, addToCart, cart, setActivePage, products, searchProducts } = useApp();
   const [addedIds, setAddedIds] = useState<string[]>([]);
+  // Same-salt substitutes, searched across the whole catalogue rather than the
+  // handful of products the browser has loaded (see src/lib/salt.ts).
+  const [saltMatches, setSaltMatches] = useState<{ forId: string; items: Product[] } | null>(null);
+
+  useEffect(() => {
+    if (!addedProduct) return;
+    const { searchTerm } = parseSalt(addedProduct.salt, addedProduct.dosage);
+    if (!searchTerm) return;
+    let cancelled = false;
+    searchProducts(searchTerm, 50).then((found) => {
+      if (!cancelled) setSaltMatches({ forId: addedProduct.id, items: rankBySalt(addedProduct, found) });
+    });
+    return () => { cancelled = true; };
+  }, [addedProduct, searchProducts]);
 
   if (!addedProduct) return null;
 
-  // Helper to extract clean chemical salt keywords
-  const getCleanSalts = (saltStr: string) => {
-    if (!saltStr) return [];
-    const ignoredWords = new Set([
-      "ip", "usp", "bp", "tablet", "tablets", "capsule", "capsules", 
-      "mg", "mcg", "g", "ml", "sr", "er", "dr", "with", "and", "or", 
-      "of", "in", "for", "to", "at", "by", "from", "on", "an", "the", "a",
-      "technology", "optizorb", "hydrochloride", "sodium", "calcium",
-      "potassium", "chloride", "sulfate", "phosphate", "maleate",
-      "acetate", "mesylate", "tartrate", "citrate", "fumarate", 
-      "succinate", "hydrate"
-    ]);
-    return saltStr
-      .toLowerCase()
-      .split(/[\s,()\-+./]+/)
-      .map(w => w.replace(/[\d\W_]+/g, "").trim())
-      .filter(w => w.length > 2 && !ignoredWords.has(w));
-  };
-
-  // Find similar products in the same category, pad with other products if needed
-  const sourceProducts = products || [];
-  let similarProducts: Product[] = [];
-  
-  if (addedProduct.salt) {
-    const currentSalts = getCleanSalts(addedProduct.salt);
-    const currentDosage = addedProduct.dosage ? addedProduct.dosage.toLowerCase().replace(/\s+/g, "") : "";
-    
-    similarProducts = sourceProducts.filter((p) => {
-      if (p.id === addedProduct.id) return false;
-      if (!p.salt) return false;
-      
-      const otherSalts = getCleanSalts(p.salt);
-      const sharesSalt = currentSalts.some((s) => otherSalts.includes(s));
-      if (!sharesSalt) return false;
-      
-      const otherDosage = p.dosage ? p.dosage.toLowerCase().replace(/\s+/g, "") : "";
-      if (currentDosage && otherDosage && currentDosage !== otherDosage) {
-        return false;
-      }
-      
-      return true;
-    });
-  } else {
-    // If no salt exists, fallback to category matching
-    similarProducts = sourceProducts.filter(
-      (p) => p.category === addedProduct.category && p.id !== addedProduct.id
-    );
-  }
-  
-  similarProducts = similarProducts.slice(0, 3);
+  // No salt, or no substitute in stock: fall back to the same category.
+  const bySalt = saltMatches?.forId === addedProduct.id ? saltMatches.items : [];
+  const similarProducts: Product[] = (
+    bySalt.length > 0
+      ? bySalt
+      : (products || []).filter((p) => p.category === addedProduct.category && p.id !== addedProduct.id)
+  ).slice(0, 3);
 
   // Cart statistics
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);

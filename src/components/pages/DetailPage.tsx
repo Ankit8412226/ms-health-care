@@ -12,8 +12,21 @@ import SafeImage from "@/components/SafeImage";
 
 // The product is fetched on the server (app/product/[slug]/page.tsx) and passed in,
 // so its full content is in the initial HTML for search engines.
-export default function DetailPage({ initialProduct, related = [] }: { initialProduct: Product; related?: Product[] }) {
-  const { addToCart, wishlist, toggleWishlist, setActivePage, products, user } = useApp();
+/**
+ * `similar`: same-salt substitutes, matched server-side across the whole
+ * catalogue (see src/lib/salt.ts). `related`: same-category products, shown
+ * only when the medicine has no substitute in stock.
+ */
+export default function DetailPage({
+  initialProduct,
+  similar = [],
+  related = [],
+}: {
+  initialProduct: Product;
+  similar?: Product[];
+  related?: Product[];
+}) {
+  const { addToCart, wishlist, toggleWishlist, setActivePage, user } = useApp();
 
   const [activeTab, setActiveTab] = useState<"desc" | "benefits" | "use" | "side">("desc");
   const [quantity, setQuantity] = useState(1);
@@ -128,91 +141,11 @@ export default function DetailPage({ initialProduct, related = [] }: { initialPr
     }
   };
 
-  // Server-provided related products first (crawlable), then whatever the client has loaded.
-  const sourceProducts = [...related, ...(products || []).filter((p) => !related.some((r) => r.id === p.id))];
-
   const isWished = wishlist.includes(product.id);
   const discount = (product.regularPrice > product.price && product.regularPrice > 0)
     ? Math.round(((product.regularPrice - product.price) / product.regularPrice) * 100)
     : 0;
 
-  // Helper to extract clean chemical salt keywords
-  const getCleanSalts = (saltStr: string) => {
-    if (!saltStr) return [];
-    const ignoredWords = new Set([
-      "ip", "usp", "bp", "tablet", "tablets", "capsule", "capsules", 
-      "mg", "mcg", "g", "ml", "sr", "er", "dr", "with", "and", "or", 
-      "of", "in", "for", "to", "at", "by", "from", "on", "an", "the", "a",
-      "technology", "optizorb", "hydrochloride", "sodium", "calcium",
-      "potassium", "chloride", "sulfate", "phosphate", "maleate",
-      "acetate", "mesylate", "tartrate", "citrate", "fumarate", 
-      "succinate", "hydrate"
-    ]);
-    return saltStr
-      .toLowerCase()
-      .split(/[\s,()\-+./]+/)
-      .map(w => w.replace(/[\d\W_]+/g, "").trim())
-      .filter(w => w.length > 2 && !ignoredWords.has(w));
-  };
-
-  // Find similar products based on matching salt composition, category, or catalog fallback
-  const getSimilarProducts = () => {
-    if (!product) return [];
-    const result: Product[] = [];
-    const addedIds = new Set<string | number>([product.id]);
-
-    // 1. Check if they share salt composition
-    if (product.salt) {
-      const currentSalts = getCleanSalts(product.salt);
-      const currentDosage = product.dosage ? product.dosage.toLowerCase().replace(/\s+/g, "") : "";
-
-      const saltMatches = sourceProducts.filter((p) => {
-        if (addedIds.has(p.id)) return false;
-        if (!p.salt) return false;
-        const otherSalts = getCleanSalts(p.salt);
-        const sharesSalt = currentSalts.some((s) => otherSalts.includes(s));
-        if (!sharesSalt) return false;
-        const otherDosage = p.dosage ? p.dosage.toLowerCase().replace(/\s+/g, "") : "";
-        if (currentDosage && otherDosage && currentDosage !== otherDosage) return false;
-        return true;
-      });
-
-      for (const p of saltMatches) {
-        if (result.length < 4) {
-          result.push(p);
-          addedIds.add(p.id);
-        }
-      }
-    }
-
-    // 2. Fallback: Match by category
-    if (result.length < 4 && product.category) {
-      const categoryMatches = sourceProducts.filter(
-        (p) => !addedIds.has(p.id) && p.category === product.category
-      );
-      for (const p of categoryMatches) {
-        if (result.length < 4) {
-          result.push(p);
-          addedIds.add(p.id);
-        }
-      }
-    }
-
-    // 3. Fallback: Other catalog items
-    if (result.length < 4) {
-      const remainingMatches = sourceProducts.filter((p) => !addedIds.has(p.id));
-      for (const p of remainingMatches) {
-        if (result.length < 4) {
-          result.push(p);
-          addedIds.add(p.id);
-        }
-      }
-    }
-
-    return result;
-  };
-
-  const similar = getSimilarProducts();
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
@@ -574,11 +507,25 @@ export default function DetailPage({ initialProduct, related = [] }: { initialPr
       </div>
 
       {/* Similar products */}
-      {similar.length > 0 && (
+      {similar.length > 0 ? (
         <div className="border-t border-gray-150 dark:border-gray-850 pt-12">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">Similar Products</h2>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-1">Similar Products</h2>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
+            Same salt composition: <span className="font-medium text-gray-700 dark:text-gray-300">{product.salt}</span>
+          </p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {similar.slice(0, 4).map((p) => (
+            {similar.slice(0, 8).map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </div>
+      ) : related.length > 0 && (
+        <div className="border-t border-gray-150 dark:border-gray-850 pt-12">
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">
+            More in {product.categoryName || "this category"}
+          </h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {related.slice(0, 4).map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
           </div>
