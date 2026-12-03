@@ -40,6 +40,9 @@ function Highlight({ text, query }: { text: string; query: string }) {
   );
 }
 
+/** Query string for the shop's search results view: /shop?search=… */
+export const searchQueryString = (q: string) => `search=${encodeURIComponent(q.trim())}`;
+
 const NAV_LINKS = [
   { label: "Medicines", page: "shop" as const },
   { label: "Dosage Calc", page: "calculator" as const },
@@ -58,8 +61,6 @@ interface SearchDropdownProps {
   closeDropdown: () => void;
   setActivePage: (page: PageName, query?: string) => void;
   setSelectedProductId: (id: string) => void;
-  /** When set, the footer button opens the best-matching product instead of the shop. */
-  onSubmit?: () => void;
 }
 
 export function SearchDropdown({
@@ -72,7 +73,6 @@ export function SearchDropdown({
   closeDropdown,
   setActivePage,
   setSelectedProductId,
-  onSubmit,
 }: SearchDropdownProps) {
   const { categories } = useApp();
   const router = useRouter();
@@ -208,16 +208,15 @@ export function SearchDropdown({
                 <button
                   type="button"
                   onClick={() => {
-                    if (onSubmit) return onSubmit();
                     if (trimmedQ) {
-                      setActivePage("shop");
+                      setActivePage("shop", searchQueryString(trimmedQ));
                       closeDropdown();
                     }
                   }}
                   className="w-full flex items-center justify-center gap-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition-all rounded-xl py-2.5 shadow-sm"
                 >
                   <Search className="w-3.5 h-3.5" />
-                  {onSubmit ? "Open best match for" : "See all results for"} &ldquo;{trimmedQ}&rdquo;
+                  See all results for &ldquo;{trimmedQ}&rdquo;
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -253,6 +252,13 @@ export default function Header() {
     setDropdownOpen(false);
     setSearchQuery("");
   }, []);
+
+  /** Enter / search icon: open the full results list for the query. */
+  const submitSearch = () => {
+    if (!trimmedQ) return;
+    setActivePage("shop", searchQueryString(trimmedQ));
+    closeDropdown();
+  };
 
   /* close on outside click */
   useEffect(() => {
@@ -394,6 +400,8 @@ export default function Header() {
                   onFocus={() => {
                     setDropdownOpen(true);
                   }}
+                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); submitSearch(); } }}
+                  enterKeyHint="search"
                   placeholder="Search medicines, salt compositions..."
                   className="w-full bg-gray-50/80 dark:bg-gray-900/80 border border-gray-200/80 dark:border-gray-700/80 rounded-xl pl-4 pr-20 py-2.5 text-sm focus:outline-none focus:ring-4 focus:ring-emerald-500/15 focus:border-emerald-500 focus:bg-white dark:focus:bg-gray-900 transition-all placeholder:text-gray-400 font-medium shadow-sm hover:border-gray-300 dark:hover:border-gray-600 focus:shadow-md focus:shadow-emerald-500/5"
                 />
@@ -408,7 +416,7 @@ export default function Header() {
                   </button>
                 )}
                 <button
-                  onClick={() => { if (searchQuery.trim()) { setActivePage("shop"); closeDropdown(); } }}
+                  onClick={submitSearch}
                   className="absolute right-2 top-1/2 -translate-y-1/2 bg-emerald-600 hover:bg-emerald-700 text-white p-1.5 rounded-lg transition-colors cursor-pointer"
                 >
                   <Search className="w-4 h-4" />
@@ -576,6 +584,8 @@ export default function Header() {
                   onFocus={() => {
                     setDropdownOpen(true);
                   }}
+                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); submitSearch(); } }}
+                  enterKeyHint="search"
                   placeholder="Search medicines, vitamins..."
                   autoFocus
                   className="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl pl-4 pr-20 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all placeholder:text-gray-400"
@@ -591,7 +601,7 @@ export default function Header() {
                   </button>
                 )}
                 <button
-                  onClick={() => { if (searchQuery.trim()) { setActivePage("shop"); closeDropdown(); } }}
+                  onClick={submitSearch}
                   className="absolute right-2 top-1/2 -translate-y-1/2 bg-emerald-600 hover:bg-emerald-700 text-white p-1.5 rounded-lg transition-colors"
                 >
                   <Search className="w-4 h-4" />

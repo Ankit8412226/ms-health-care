@@ -7,7 +7,11 @@ import { categoryHref } from "@/lib/links";
 type Props = { searchParams: Promise<{ [key: string]: string | string[] | undefined }> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const { category } = await searchParams;
+  const { category, search } = await searchParams;
+  // Internal search results: crawlable links, but not indexed (thin, endless URL space).
+  if (typeof search === "string" && search.trim()) {
+    return { title: `Search: ${search.trim().slice(0, 60)}`, robots: { index: false, follow: true } };
+  }
   const slug = typeof category === "string" && category !== "all" ? category : "";
 
   if (slug) {

@@ -501,7 +501,6 @@ export default function HomePage() {
                     closeDropdown={() => { setHeroOpen(false); setHeroQ(""); }}
                     setActivePage={setActivePage}
                     setSelectedProductId={setSelectedProductId}
-                    onSubmit={openHeroMatch}
                   />
                 )}
               </div>

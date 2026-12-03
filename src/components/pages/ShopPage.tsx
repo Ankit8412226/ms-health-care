@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import { useApp } from "@/context/AppContext";
 import { useSearchParams } from "next/navigation";
 import ProductCard from "@/components/ProductCard";
@@ -18,6 +19,8 @@ export default function ShopPage() {
   const { products: allContextProducts, categories } = useApp();
   const searchParams = useSearchParams();
   const categoryQuery = searchParams.get("category") || "all";
+  // "See all results" from the search boxes lands here as /shop?search=…
+  const searchTerm = (searchParams.get("search") || "").trim();
   
   const [selectedCat, setSelectedCat] = useState(categoryQuery);
   const [sortBy, setSortBy] = useState("popular");
@@ -40,7 +43,8 @@ export default function ShopPage() {
     setLoading(true);
     try {
       const res = await fetch(
-        `${API_URL}/products?page=${pageNum}&limit=12&category=${selectedCat}&sort=${sortBy}`
+        `${API_URL}/products?page=${pageNum}&limit=12&category=${selectedCat}&sort=${sortBy}` +
+          (searchTerm ? `&search=${encodeURIComponent(searchTerm)}` : "")
       );
       if (res.ok) {
         const json = await res.json();
@@ -85,7 +89,7 @@ export default function ShopPage() {
     } finally {
       setLoading(false);
     }
-  }, [selectedCat, sortBy, API_URL]);
+  }, [selectedCat, sortBy, searchTerm, API_URL]);
 
   // Load first page on filter/sort change
   useEffect(() => {
@@ -106,8 +110,23 @@ export default function ShopPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-black text-gray-900 dark:text-white">All Products</h1>
-        <p className="text-gray-500 mt-1">{totalCount} products available</p>
+        {searchTerm ? (
+          <>
+            <h1 className="text-3xl font-black text-gray-900 dark:text-white">
+              Search results for &ldquo;{searchTerm}&rdquo;
+            </h1>
+            <p className="text-gray-500 mt-1">
+              {loading && productsList.length === 0 ? "Searching…" : `${totalCount} product${totalCount === 1 ? "" : "s"} found`}
+              {" · "}
+              <Link href="/shop" className="text-emerald-600 hover:underline font-semibold">Clear search</Link>
+            </p>
+          </>
+        ) : (
+          <>
+            <h1 className="text-3xl font-black text-gray-900 dark:text-white">All Products</h1>
+            <p className="text-gray-500 mt-1">{totalCount} products available</p>
+          </>
+        )}
       </div>
 
       {/* Filters */}
@@ -277,7 +296,11 @@ export default function ShopPage() {
 
           {!loading && productsList.length === 0 && (
             <div className="text-center py-16">
-              <p className="text-lg text-gray-400">No products found in this category.</p>
+              <p className="text-lg text-gray-400">
+                {searchTerm
+                  ? `No products found for "${searchTerm}". Try the brand name or salt, e.g. "Imatinib".`
+                  : "No products found in this category."}
+              </p>
             </div>
           )}
         </div>
