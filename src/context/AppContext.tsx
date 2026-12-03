@@ -264,6 +264,7 @@ export function AppProvider({
     if (!cleanPath) return "home";
     if (cleanPath.startsWith("product/")) return "details";
     if (cleanPath.startsWith("category/")) return "shop";
+    if (cleanPath === "salt" || cleanPath.startsWith("salt/")) return "shop";
     if (cleanPath.startsWith("blog/")) return "blog";
     const validPages: PageName[] = [
       "home", "shop", "details", "cart", "checkout", "success",

@@ -6,12 +6,13 @@ import { blogHref, productHref } from "@/lib/links";
 import { Product } from "@/types";
 import ProductCard from "@/components/ProductCard";
 import { useProductSearch } from "@/lib/useProductSearch";
+import { SearchDropdown } from "@/components/layout/Header";
 import Marquee from "@/components/magicui/marquee";
 import SliderBanner from "@/components/ui/SliderBanner";
 import {
   Search, ArrowRight, Pill, Activity, HeartPulse, Sparkles, Baby, Sun, Leaf,
   ShieldCheck, ShieldAlert, LayoutGrid, Folder, Truck, Clock, CreditCard, Upload,
-  Star, ChevronRight, Smartphone, Play, CheckCircle2, TrendingUp, Tag, X,
+  Star, ChevronRight, Smartphone, Play, CheckCircle2, X,
   Mail, MapPin, Bone, Droplet, Wind, Syringe, Heart, Moon, BookOpen, User, Calendar
 } from "lucide-react";
 import Image from "next/image";
@@ -21,24 +22,6 @@ const CATEGORY_ICONS: Record<string, React.ElementType> = {
   Pill, Activity, HeartPulse, Sparkles, Baby, Sun, Leaf, ShieldCheck, ShieldAlert, LayoutGrid, Folder,
   Bone, Droplet, Wind, Syringe, Heart, Moon,
 };
-
-/* ── search helpers ──────────────────────────────────────────────────────── */
-const HERO_TRENDING = ["Paracetamol", "Vitamin D3", "Metformin", "Cetaphil", "Omron BP"];
-
-function HeroHighlight({ text, query }: { text: string; query: string }) {
-  if (!query) return <>{text}</>;
-  const idx = text.toLowerCase().indexOf(query.toLowerCase());
-  if (idx === -1) return <>{text}</>;
-  return (
-    <>
-      {text.slice(0, idx)}
-      <mark className="bg-emerald-200 dark:bg-emerald-800/70 text-emerald-800 dark:text-emerald-200 rounded px-0.5 not-italic font-bold">
-        {text.slice(idx, idx + query.length)}
-      </mark>
-      {text.slice(idx + query.length)}
-    </>
-  );
-}
 
 // ──────────────────────────────────────────────
 // Inline Sub-Components
@@ -312,7 +295,7 @@ const TESTIMONIALS = [
 ];
 
 export default function HomePage() {
-  const { setActivePage, setSelectedProductId, products, categories, blogs, subscribeNewsletter } = useApp();
+  const { setActivePage, setSelectedProductId, products, categories, blogs, subscribeNewsletter, searchProducts } = useApp();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -385,11 +368,39 @@ export default function HomePage() {
   const trimmedHeroQ = heroQ.trim();
   // Searches the API rather than the in-memory product list, so results cover
   // the whole catalogue instead of just the products already downloaded.
-  const { results: heroResults } = useProductSearch(heroQ, 6);
+  const { results: heroResults, searching: heroSearching } = useProductSearch(heroQ, 5);
 
   const closeHero = useCallback(() => {
     setHeroOpen(false);
   }, []);
+
+  /**
+   * Enter, the search icon and the "open" button all go straight to a product
+   * page — searching a brand or salt and landing on the full, unfiltered
+   * catalogue was the old behaviour. The product page then lists same-salt
+   * substitutes under "Similar Products".
+   *
+   * Best match: a product whose name starts with the query, else the API's
+   * first hit. If the debounced results are not in yet, search once directly.
+   */
+  const openHeroMatch = useCallback(async () => {
+    const q = heroQ.trim();
+    if (q.length < 2) {
+      setActivePage("shop");
+      return;
+    }
+    const pick = (list: typeof heroResults) =>
+      list.find((p) => p.name.toLowerCase().startsWith(q.toLowerCase())) || list[0];
+    const match = pick(heroResults) || pick(await searchProducts(q, 6));
+    closeHero();
+    if (match) {
+      setSelectedProductId(match.id);
+      setHeroQ("");
+      router.push(productHref(match));
+    } else {
+      setHeroOpen(true); // keep the "No medicines found" message visible
+    }
+  }, [heroQ, heroResults, searchProducts, setActivePage, setSelectedProductId, router, closeHero]);
 
   /* close on outside click */
   useEffect(() => {
@@ -414,7 +425,7 @@ export default function HomePage() {
   return (
     <div className="space-y-12 pb-12">
       {/* ===== HERO SECTION ===== */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-50/60 via-teal-50/60 to-cyan-50/60 dark:from-gray-900 dark:via-gray-900/95 dark:to-gray-950 w-full border-0 bg-grid">
+      <section className="relative overflow-x-clip bg-gradient-to-br from-emerald-50/60 via-teal-50/60 to-cyan-50/60 dark:from-gray-900 dark:via-gray-900/95 dark:to-gray-950 w-full border-0 bg-grid">
         {/* Fading radial grid mask */}
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-white dark:to-gray-950 pointer-events-none z-0" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_30%,white_90%)] dark:bg-[radial-gradient(circle_at_center,transparent_30%,oklch(0.09_0.01_240)_90%)] pointer-events-none z-0" />
@@ -451,6 +462,13 @@ export default function HomePage() {
                       setHeroOpen(true);
                     }}
                     onFocus={() => setHeroOpen(true)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        openHeroMatch();
+                      }
+                    }}
+                    enterKeyHint="search"
                     placeholder="Search medicines, salt compositions..."
                     className="w-full bg-white/95 dark:bg-gray-850 border border-gray-200/80 dark:border-gray-800 rounded-2xl pl-5 pr-14 py-4 text-base shadow-xl shadow-emerald-500/5 focus:outline-none focus:ring-4 focus:ring-emerald-500/15 focus:border-emerald-500 transition-all dark:text-white font-medium hover:border-gray-350 dark:hover:border-gray-700"
                   />
@@ -463,120 +481,28 @@ export default function HomePage() {
                     </button>
                   ) : null}
                   <button
-                    onClick={() => { if (heroQ.trim()) { setActivePage("shop"); closeHero(); } else { setActivePage("shop"); } }}
+                    onClick={openHeroMatch}
+                    aria-label="Search"
                     className="absolute right-2 top-1/2 -translate-y-1/2 bg-emerald-600 hover:bg-emerald-700 text-white p-3 rounded-xl transition-all shadow-lg shadow-emerald-500/20 hover:scale-102 active:scale-98 cursor-pointer"
                   >
                     <Search className="w-5 h-5" />
                   </button>
                 </div>
 
-                {/* ── Hero Search Dropdown ────────────────────── */}
+                {/* Same dropdown as the top bar, so both searches behave identically. */}
                 {heroOpen && (
-                  <div className="absolute top-full left-0 right-0 mt-3 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl shadow-black/10 dark:shadow-black/40 overflow-hidden z-[100] animate-scale-in">
-
-                    {/* Idle: trending chips */}
-                    {trimmedHeroQ.length < 2 && (
-                      <div className="p-4 space-y-3">
-                        <div className="flex items-center gap-2 mb-1">
-                          <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
-                          <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">Trending</span>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          {HERO_TRENDING.map((term) => (
-                            <button
-                              key={term}
-                              onClick={() => { setHeroQ(term); setHeroOpen(true); }}
-                              className="text-xs font-semibold px-3 py-1.5 bg-gray-50 dark:bg-gray-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-700 dark:hover:text-emerald-400 text-gray-600 dark:text-gray-300 rounded-full border border-gray-200 dark:border-gray-700 transition-all cursor-pointer"
-                            >
-                              {term}
-                            </button>
-                          ))}
-                        </div>
-                        <button
-                          onClick={() => { setActivePage("shop"); closeHero(); }}
-                          className="w-full flex items-center justify-center gap-2 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 py-2 border-t border-gray-100 dark:border-gray-800 mt-1 pt-3 cursor-pointer"
-                        >
-                          <Tag className="w-3.5 h-3.5" /> Browse all medicines
-                        </button>
-                      </div>
-                    )}
-
-                    {/* Active search results */}
-                    {trimmedHeroQ.length >= 2 && (
-                      <div className="max-h-[400px] overflow-y-auto">
-                        {heroResults.length === 0 ? (
-                          <div className="flex flex-col items-center gap-3 py-10 text-gray-400">
-                            <div className="w-12 h-12 rounded-2xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
-                              <Search className="w-5 h-5 opacity-40" />
-                            </div>
-                            <div className="text-center">
-                              <p className="text-sm font-semibold text-gray-600 dark:text-gray-300">No medicines found</p>
-                              <p className="text-xs text-gray-400 mt-1">Try brand name or salt like &ldquo;Paracetamol&rdquo;</p>
-                            </div>
-                          </div>
-                        ) : (
-                          <>
-                            {/* Section label */}
-                            <div className="flex items-center gap-2 px-4 pt-4 pb-2">
-                              <Pill className="w-3.5 h-3.5 text-emerald-600" />
-                              <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">Medicines &amp; Products</span>
-                              <span className="ml-auto text-[10px] text-gray-400">{heroResults.length} found</span>
-                            </div>
-
-                            {/* Result rows */}
-                            <div className="divide-y divide-gray-50 dark:divide-gray-800/60">
-                              {heroResults.map((p) => (
-                                <button
-                                  key={p.id}
-                                  onClick={() => { setSelectedProductId(p.id); router.push(productHref(p)); setHeroQ(""); closeHero(); }}
-                                  className="w-full flex items-center gap-3 px-4 py-3 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30 transition-colors text-left group cursor-pointer"
-                                >
-                                  <div className="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 border border-gray-100 dark:border-gray-800 shadow-sm bg-white">
-                                    <Image src={p.image} alt={p.name} width={48} height={48} className="w-full h-full object-cover" />
-                                  </div>
-                                  <div className="flex-1 min-w-0">
-                                    <p className="text-sm font-semibold text-gray-800 dark:text-gray-100 truncate">
-                                      <HeroHighlight text={p.name} query={trimmedHeroQ} />
-                                    </p>
-                                    {p.salt && (
-                                      <p className="flex items-center gap-1 mt-0.5">
-                                        <span className="shrink-0 bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wide">Salt</span>
-                                        <span className="text-[11px] text-gray-400 dark:text-gray-500 truncate">
-                                          <HeroHighlight text={p.salt} query={trimmedHeroQ} />
-                                        </span>
-                                      </p>
-                                    )}
-                                    <div className="flex items-center gap-2 mt-1">
-                                      <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">₹{p.price}</span>
-                                      {p.regularPrice > p.price && (
-                                        <span className="text-[10px] text-gray-400 line-through">₹{p.regularPrice}</span>
-                                      )}
-                                      {p.prescriptionRequired && (
-                                        <span className="text-[9px] font-bold bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 px-1.5 py-0.5 rounded">Rx</span>
-                                      )}
-                                    </div>
-                                  </div>
-                                  <ArrowRight className="w-4 h-4 text-gray-300 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all flex-shrink-0" />
-                                </button>
-                              ))}
-                            </div>
-
-                            {/* Footer CTA */}
-                            <div className="border-t border-gray-100 dark:border-gray-800 px-4 py-3">
-                              <button
-                                onClick={() => { setActivePage("shop"); closeHero(); }}
-                                className="w-full flex items-center justify-center gap-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition-all rounded-xl py-3 shadow-sm cursor-pointer"
-                              >
-                                <Search className="w-4 h-4" />
-                                See all results for &ldquo;{trimmedHeroQ}&rdquo;
-                                <ArrowRight className="w-4 h-4" />
-                              </button>
-                            </div>
-                          </>
-                        )}
-                      </div>
-                    )}
-                  </div>
+                  <SearchDropdown
+                    trimmedQ={trimmedHeroQ}
+                    resultProducts={heroResults}
+                    hasResults={heroResults.length > 0}
+                    searching={heroSearching}
+                    setSearchQuery={setHeroQ}
+                    setDropdownOpen={setHeroOpen}
+                    closeDropdown={() => { setHeroOpen(false); setHeroQ(""); }}
+                    setActivePage={setActivePage}
+                    setSelectedProductId={setSelectedProductId}
+                    onSubmit={openHeroMatch}
+                  />
                 )}
               </div>
 

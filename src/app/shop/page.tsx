@@ -15,7 +15,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     if (match) {
       const name = match.name || slug;
       return pageMetadata({
-        title: `Buy ${name} Medicines Online`,
+        title: `Buy ${name} Medicines Online in India`,
         description: `Shop genuine ${name.toLowerCase()} medicines online at the best prices. Licensed pharmacy, prescription verification and cold-chain delivery across India.`,
         // The category landing page is the indexable version of this filtered view.
         path: categoryHref(slug),
@@ -24,7 +24,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   }
 
   return pageMetadata({
-    title: "Shop Anti-Cancer & Specialty Medicines Online",
+    title: "Buy Anti-Cancer & Specialty Medicines Online in India",
     description:
       "Browse 1,400+ genuine oncology, anti-cancer, transplant, HIV, hepatitis and critical care medicines. Discounted prices, licensed pharmacy, delivery across India.",
     path: "/shop",

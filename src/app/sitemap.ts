@@ -1,16 +1,24 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL, blogPath, getAllBlogs, getAllCategories, getAllProducts, productPath } from "@/lib/seo";
 import { categoryHref } from "@/lib/links";
+import { saltHref } from "@/lib/salt";
+import { getSaltGroups } from "@/lib/saltPages";
 
 // Regenerate hourly so new products and blog posts get picked up.
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [products, blogs, categories] = await Promise.all([getAllProducts(), getAllBlogs(), getAllCategories()]);
+  const [products, blogs, categories, saltGroups] = await Promise.all([
+    getAllProducts(),
+    getAllBlogs(),
+    getAllCategories(),
+    getSaltGroups(),
+  ]);
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, changeFrequency: "daily", priority: 1 },
     { url: `${SITE_URL}/shop`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${SITE_URL}/salt`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/blog`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/upload`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/calculator`, changeFrequency: "monthly", priority: 0.5 },
@@ -32,6 +40,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: "weekly" as const,
         priority: 0.8,
       })),
+    // Generic-name price comparison pages ("imatinib price in india").
+    ...[...saltGroups.values()].map((g) => ({
+      url: `${SITE_URL}${saltHref(g.slug)}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
     ...products.map((p) => ({
       url: `${SITE_URL}${productPath(p)}`,
       lastModified: p.updatedAt,

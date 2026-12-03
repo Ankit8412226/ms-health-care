@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 import DetailPage from "@/components/pages/DetailPage";
-import { parseSalt, rankBySalt } from "@/lib/salt";
+import { parseSalt, rankBySalt, saltHref, saltLabel, saltSlug } from "@/lib/salt";
+import { getSaltGroup } from "@/lib/saltPages";
 import JsonLd from "@/components/JsonLd";
 import { mapApiProduct } from "@/lib/products";
 import { categoryHref, productHref } from "@/lib/links";
@@ -18,24 +19,53 @@ type Props = { params: Promise<{ slug: string }> };
 
 const loadProduct = cache(async (slug: string) => getProduct(decodeURIComponent(slug)));
 
-function titleFor(p: ApiProduct) {
-  return `${p.name}${p.salt ? ` (${p.salt})` : ""} – Price, Uses & Side Effects`;
+/**
+ * Same-salt substitutes, searched across the whole catalogue (the search term
+ * is the composition's most selective word; rankBySalt keeps only exact
+ * ingredient matches, same strength first). Shared by the metadata and the
+ * page, and the underlying fetch is cached, so it costs one API call.
+ */
+const loadSimilar = cache(async (p: ApiProduct) => {
+  const { searchTerm } = parseSalt(p.salt, p.dosage);
+  if (!searchTerm) return [];
+  const page = await getProductPage({ search: searchTerm, limit: 100, sort: "popular" });
+  return rankBySalt(p, page.data).slice(0, 8);
+});
+
+// Targets "<brand> price in india", "<brand> uses / side effects",
+// "<salt> substitute". "Substitutes" only appears when the page lists some.
+function titleFor(p: ApiProduct, substitutes: number) {
+  const salt = saltLabel(p.salt, p.dosage);
+  const showSalt = salt && !p.name.toLowerCase().includes(salt.toLowerCase());
+  return (
+    `${p.name}${showSalt ? ` (${salt})` : ""} – Price in India, Uses, Side Effects` +
+    (substitutes > 0 ? " & Substitutes" : "")
+  );
 }
 
-function descriptionFor(p: ApiProduct) {
-  const strength = [p.salt, p.dosage].filter(Boolean).join(" ");
+function descriptionFor(p: ApiProduct, substitutes: number) {
+  const salt = saltLabel(p.salt, p.dosage);
+  const { strength } = parseSalt(p.salt, p.dosage);
+  const composition = [salt, strength.replace(/\+/g, " + ")].filter(Boolean).join(" ");
+  // Some rows have price 0 or pack size "n/a"; leave those out rather than print them.
+  const pack = p.packSize && !/^n\/?a$/i.test(p.packSize.trim()) ? ` for ${p.packSize.toLowerCase()}` : "";
+  const price = (p.price ?? 0) > 0 ? ` at ₹${p.price}${pack}` : "";
+  const check =
+    substitutes > 0
+      ? `Check uses, side effects and ${substitutes} substitute${substitutes > 1 ? "s" : ""} with the same salt.`
+      : "Check uses and side effects.";
   return clip(
-    `Buy ${p.name}${strength ? ` (${strength})` : ""} online at ₹${p.price}` +
-      `${p.packSize ? ` for ${p.packSize.toLowerCase()}` : ""}. ${p.shortDescription || ""}`
+    `Buy ${p.name}${composition ? ` (${composition})` : ""} online in India${price}. ${check} ${p.shortDescription || ""}`
   );
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await loadProduct((await params).slug);
   if (!p) return { title: "Product not found", robots: { index: false } };
+  const similar = await loadSimilar(p);
   return pageMetadata({
-    title: titleFor(p),
-    description: descriptionFor(p),
+    title: titleFor(p, similar.length),
+    description: descriptionFor(p, similar.length),
     path: productHref(p),
     image: p.image || undefined,
   });
@@ -49,18 +79,11 @@ export default async function Page({ params }: Props) {
   // Requested by Mongo id or an old slug → 308 to the canonical slug URL.
   if (p.slug && decodeURIComponent(slug) !== p.slug) permanentRedirect(productHref(p));
 
-  // "Similar Products" = substitutes with the same salt, searched across the
-  // whole catalogue (the search term is the composition's most selective word,
-  // then rankBySalt keeps only exact ingredient matches, same strength first).
-  // Same-category products are fetched as well: shown when no substitute
-  // exists, and either way they give crawlers more links to follow.
-  const salt = parseSalt(p.salt, p.dosage);
-  const [saltPage, categoryPage] = await Promise.all([
-    salt.searchTerm ? getProductPage({ search: salt.searchTerm, limit: 100, sort: "popular" }) : null,
-    p.category ? getProductPage({ category: p.category, limit: 9, sort: "popular" }) : null,
-  ]);
-  const similar = rankBySalt(p, saltPage?.data ?? []).slice(0, 8);
-  const related = (categoryPage?.data ?? []).filter((r) => r._id !== p._id && !similar.some((s) => s._id === r._id));
+  // "Similar Products" = same-salt substitutes only. With none, the page says
+  // "no similar products"; nothing else is padded in.
+  const similar = await loadSimilar(p);
+  // Link to the generic's price-comparison page when one exists.
+  const saltGroup = similar.length ? await getSaltGroup(saltSlug(parseSalt(p.salt, p.dosage).key)) : null;
 
   const url = `${SITE_URL}${productHref(p)}`;
   const jsonLd = [
@@ -109,7 +132,7 @@ export default async function Page({ params }: Props) {
         key={p._id}
         initialProduct={mapApiProduct(p as unknown as Record<string, unknown>)}
         similar={similar.map((r) => mapApiProduct(r as unknown as Record<string, unknown>))}
-        related={related.slice(0, 8).map((r) => mapApiProduct(r as unknown as Record<string, unknown>))}
+        saltPage={saltGroup ? { href: saltHref(saltGroup.slug), label: saltGroup.label, brands: saltGroup.products.length } : undefined}
       />
     </>
   );

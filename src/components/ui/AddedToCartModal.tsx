@@ -8,7 +8,7 @@ import { Check, ShoppingBag, ArrowRight, X, Sparkles, Star, Plus } from "lucide-
 import SafeImage from "@/components/SafeImage";
 
 export default function AddedToCartModal() {
-  const { addedProduct, setAddedProduct, addToCart, cart, setActivePage, products, searchProducts } = useApp();
+  const { addedProduct, setAddedProduct, addToCart, cart, setActivePage, searchProducts } = useApp();
   const [addedIds, setAddedIds] = useState<string[]>([]);
   // Same-salt substitutes, searched across the whole catalogue rather than the
   // handful of products the browser has loaded (see src/lib/salt.ts).
@@ -27,13 +27,9 @@ export default function AddedToCartModal() {
 
   if (!addedProduct) return null;
 
-  // No salt, or no substitute in stock: fall back to the same category.
-  const bySalt = saltMatches?.forId === addedProduct.id ? saltMatches.items : [];
-  const similarProducts: Product[] = (
-    bySalt.length > 0
-      ? bySalt
-      : (products || []).filter((p) => p.category === addedProduct.category && p.id !== addedProduct.id)
-  ).slice(0, 3);
+  // Same-salt products only; with none, the section is not shown.
+  const similarProducts: Product[] =
+    saltMatches?.forId === addedProduct.id ? saltMatches.items.slice(0, 3) : [];
 
   // Cart statistics
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);

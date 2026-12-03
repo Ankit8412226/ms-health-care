@@ -39,11 +39,13 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   title: {
-    default: "Onco Life India – India's Most Trusted Oncology & Specialized Cancer Care Pharmacy",
+    // Kept under 60 characters: longer titles are truncated in results.
+    default: "Buy Cancer Medicines Online in India | Onco Life India",
     template: "%s | Onco Life India",
   },
   description:
-    "Order 100% genuine anti-cancer medicines, oncology drugs, chemotherapy supportive care & upload prescriptions online. CDSCO licensed pharmacy with temperature-controlled cold-chain delivery & 24/7 support.",
+    // Kept under ~155 characters, the length shown in search results.
+    "Buy 100% genuine anti-cancer & oncology medicines online in India. CDSCO-licensed pharmacy, cold-chain delivery & 24/7 pharmacist support.",
   keywords: [
     "online cancer pharmacy India",
     "anti-cancer medicines online",

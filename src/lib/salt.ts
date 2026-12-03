@@ -136,3 +136,43 @@ export function rankBySalt<T extends Saltish>(target: Saltish, candidates: T[]):
   // Stable: keep the API's popularity order within a tier.
   return scored.sort((a, b) => b.score - a.score || a.i - b.i).map((s) => s.p);
 }
+
+/**
+ * Clean, human-readable composition for titles: "Imatinib",
+ * "Sofosbuvir + Velpatasvir". Drops the salt-form words, strengths and stray
+ * text ("Storage", "Salt:") that the raw field carries. "" when unknown.
+ */
+export function saltLabel(salt?: string, dosage?: string): string {
+  const { key } = parseSalt(salt, dosage);
+  if (!key) return "";
+  return key
+    .split("+")
+    .map((name) => name.replace(/\b[a-z]/g, (c) => c.toUpperCase()))
+    .join(" + ");
+}
+
+/** URL slug for a composition key: "sofosbuvir+velpatasvir" → "sofosbuvir-velpatasvir". */
+export function saltSlug(key: string): string {
+  return key.replace(/[+\s]+/g, "-").replace(/[^a-z-]/g, "").replace(/-+/g, "-").replace(/^-|-$/g, "");
+}
+
+export const saltHref = (slug: string) => `/salt/${slug}`;
+
+/** "100mg+400mg" → "100mg + 400mg"; "" stays "". */
+export const strengthLabel = (strength: string) => strength.replace(/\+/g, " + ");
+
+const FORMS = ["Tablet", "Capsule", "Injection", "Infusion", "Syrup", "Suspension", "Sachet", "Vaccine", "Cream", "Gel", "Drops"];
+
+/** Most common dosage form among product names ("Tablet", "Injection"), or "". */
+export function dosageForm(names: string[]): string {
+  const counts = new Map<string, number>();
+  for (const n of names) {
+    const lower = n.toLowerCase();
+    const form = FORMS.find((f) => lower.includes(f.toLowerCase())) ||
+      (/\b(vial|pfs|prefilled)\b/i.test(n) ? "Injection" : "");
+    if (form) counts.set(form, (counts.get(form) || 0) + 1);
+  }
+  const [best] = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  // Only name a form when it describes most of the products.
+  return best && best[1] >= names.length / 2 ? best[0] : "";
+}

@@ -98,15 +98,16 @@ export default function Footer() {
             <h4 className="text-sm font-bold text-white mb-4 uppercase tracking-wider">Quick Links</h4>
             <ul className="space-y-2.5">
               {[
-                { label: "About Us", page: "about" as const },
-                { label: "Contact Us", page: "contact" as const },
-                { label: "FAQs", page: "faq" as const },
-                { label: "Privacy Policy", page: "privacy" as const },
-                { label: "Terms of Service", page: "terms" as const },
-                { label: "Refund & Returns Policy", page: "refund-returns" as const },
-              ].map(({ label, page }) => (
+                { label: "Medicines by Salt", href: "/salt" },
+                { label: "About Us", href: "/about" },
+                { label: "Contact Us", href: "/contact" },
+                { label: "FAQs", href: "/faq" },
+                { label: "Privacy Policy", href: "/privacy" },
+                { label: "Terms of Service", href: "/terms" },
+                { label: "Refund & Returns Policy", href: "/refund-returns" },
+              ].map(({ label, href }) => (
                 <li key={label}>
-                  <Link href={`/${page}`} className="text-sm text-gray-400 hover:text-emerald-400 transition-colors">
+                  <Link href={href} className="text-sm text-gray-400 hover:text-emerald-400 transition-colors">
                     {label}
                   </Link>
                 </li>

@@ -14,17 +14,19 @@ import SafeImage from "@/components/SafeImage";
 // so its full content is in the initial HTML for search engines.
 /**
  * `similar`: same-salt substitutes, matched server-side across the whole
- * catalogue (see src/lib/salt.ts). `related`: same-category products, shown
- * only when the medicine has no substitute in stock.
+ * catalogue (see src/lib/salt.ts). Only same-salt products are ever shown;
+ * when there are none the section says so instead of padding with unrelated
+ * products.
  */
 export default function DetailPage({
   initialProduct,
   similar = [],
-  related = [],
+  saltPage,
 }: {
   initialProduct: Product;
   similar?: Product[];
-  related?: Product[];
+  /** The generic's price-comparison page, e.g. /salt/imatinib. */
+  saltPage?: { href: string; label: string; brands: number };
 }) {
   const { addToCart, wishlist, toggleWishlist, setActivePage, user } = useApp();
 
@@ -507,30 +509,33 @@ export default function DetailPage({
       </div>
 
       {/* Similar products */}
-      {similar.length > 0 ? (
-        <div className="border-t border-gray-150 dark:border-gray-850 pt-12">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-1">Similar Products</h2>
+      <div className="border-t border-gray-150 dark:border-gray-850 pt-12">
+        <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-1">Similar Products</h2>
+        {product.salt && (
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-            Same salt composition: <span className="font-medium text-gray-700 dark:text-gray-300">{product.salt}</span>
+            Substitutes with the same salt composition: <span className="font-medium text-gray-700 dark:text-gray-300">{product.salt}</span>
           </p>
+        )}
+        {similar.length > 0 ? (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {similar.slice(0, 8).map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
           </div>
-        </div>
-      ) : related.length > 0 && (
-        <div className="border-t border-gray-150 dark:border-gray-850 pt-12">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">
-            More in {product.categoryName || "this category"}
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {related.slice(0, 4).map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        </div>
-      )}
+        ) : (
+          <p className="mt-4 text-sm text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-900 border border-gray-150 dark:border-gray-850 rounded-xl px-4 py-6 text-center">
+            No similar products available with the same salt composition.
+          </p>
+        )}
+        {saltPage && (
+          <Link
+            href={saltPage.href}
+            className="inline-flex items-center gap-1 mt-6 text-sm font-semibold text-emerald-600 hover:text-emerald-700 hover:underline"
+          >
+            {`Compare all ${saltPage.brands} ${saltPage.label} brands & prices →`}
+          </Link>
+        )}
+      </div>
     </div>
   );
 }

@@ -58,9 +58,11 @@ interface SearchDropdownProps {
   closeDropdown: () => void;
   setActivePage: (page: PageName, query?: string) => void;
   setSelectedProductId: (id: string) => void;
+  /** When set, the footer button opens the best-matching product instead of the shop. */
+  onSubmit?: () => void;
 }
 
-function SearchDropdown({
+export function SearchDropdown({
   trimmedQ,
   resultProducts,
   hasResults,
@@ -70,6 +72,7 @@ function SearchDropdown({
   closeDropdown,
   setActivePage,
   setSelectedProductId,
+  onSubmit,
 }: SearchDropdownProps) {
   const { categories } = useApp();
   const router = useRouter();
@@ -205,6 +208,7 @@ function SearchDropdown({
                 <button
                   type="button"
                   onClick={() => {
+                    if (onSubmit) return onSubmit();
                     if (trimmedQ) {
                       setActivePage("shop");
                       closeDropdown();
@@ -213,7 +217,7 @@ function SearchDropdown({
                   className="w-full flex items-center justify-center gap-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition-all rounded-xl py-2.5 shadow-sm"
                 >
                   <Search className="w-3.5 h-3.5" />
-                  See all results for &ldquo;{trimmedQ}&rdquo;
+                  {onSubmit ? "Open best match for" : "See all results for"} &ldquo;{trimmedQ}&rdquo;
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>

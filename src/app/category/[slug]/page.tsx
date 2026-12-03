@@ -36,7 +36,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   if (!category) return { title: "Category not found", ...NOINDEX };
   const name = nameOf(category);
   return pageMetadata({
-    title: `Buy ${name} Medicines Online${page > 1 ? ` – Page ${page}` : ""}`,
+    title: `Buy ${name} Medicines Online in India${page > 1 ? ` – Page ${page}` : ""}`,
     description: `Order genuine ${name.toLowerCase()} medicines online at discounted prices from Onco Life India, a licensed pharmacy with prescription verification and delivery across India.`,
     path: pathFor(slug, page),
   });
