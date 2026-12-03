@@ -1248,7 +1248,7 @@ export default function HomePage() {
                     </div>
                     <div>
                       <span className="text-[10px] text-emerald-200 block uppercase tracking-wider font-bold">Corporate Office</span>
-                      <span className="text-sm font-bold block leading-snug">Office Add. PRA-05A, Ground Floor, Pratap Nagar Metro Station, Delhi-110007</span>
+                      <span className="text-sm font-bold block leading-snug">Office Add. 23, Arya Nagar, Loni, Uttar Pradesh – 201102</span>
                     </div>
                   </div>
                 </div>

@@ -19,12 +19,14 @@ const organizationJsonLd = {
   email: "support@oncolifeindia.com",
   address: {
     "@type": "PostalAddress",
-    streetAddress: "PRA-05A, Ground Floor, Pratap Nagar Metro Station",
-    addressLocality: "Delhi",
-    addressRegion: "Delhi",
-    postalCode: "110007",
+    streetAddress: "23, Arya Nagar",
+    addressLocality: "Loni",
+    addressRegion: "Uttar Pradesh",
+    postalCode: "201102",
     addressCountry: "IN",
   },
+  geo: { "@type": "GeoCoordinates", latitude: 28.737672, longitude: 77.290362 },
+  hasMap: "https://www.google.com/maps?q=28.737672,77.290362",
   areaServed: { "@type": "Country", name: "India" },
   openingHoursSpecification: {
     "@type": "OpeningHoursSpecification",

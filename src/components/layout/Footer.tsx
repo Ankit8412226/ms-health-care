@@ -89,7 +89,7 @@ export default function Footer() {
             </div>
             <div className="flex items-center justify-center md:justify-start gap-2 text-sm text-gray-400">
               <MapPin className="w-4 h-4 text-emerald-400" />
-              Office Add. PRA-05A, Ground Floor, Pratap Nagar Metro Station, Delhi-110007
+              Office Add. 23, Arya Nagar, Loni, Uttar Pradesh – 201102
             </div>
           </div>
 
