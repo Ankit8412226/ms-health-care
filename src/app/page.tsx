@@ -4,9 +4,11 @@ import JsonLd from "@/components/JsonLd";
 import { SITE_URL, SITE_NAME } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: { absolute: "Buy Cancer Medicines Online in India | Onco Life India" },
+  // "Delhi NCR" for local searches ("cancer medicine supplier delhi"); the
+  // pharmacy is in Loni, Ghaziabad, which is in NCR.
+  title: { absolute: "Cancer Medicines Online in Delhi NCR & India | Onco Life India" },
   description:
-    "Buy 100% genuine anti-cancer & oncology medicines online in India. CDSCO-licensed pharmacy, cold-chain delivery & 24/7 pharmacist support.",
+    "Genuine anti-cancer & specialty medicines at big discounts. ✓ Cash on Delivery ✓ Free delivery above ₹1,100 ✓ Cold-chain shipping. Licensed pharmacy, Delhi NCR.",
   alternates: { canonical: "/" },
 };
 

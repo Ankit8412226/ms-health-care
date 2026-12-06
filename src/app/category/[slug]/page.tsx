@@ -5,7 +5,8 @@ import ProductCard from "@/components/ProductCard";
 import JsonLd from "@/components/JsonLd";
 import { mapApiProduct } from "@/lib/products";
 import { categoryHref, productHref } from "@/lib/links";
-import { NOINDEX, SITE_URL, getAllCategories, getProductPage, pageMetadata } from "@/lib/seo";
+import { NOINDEX, SITE_URL, getAllCategories, getAllProducts, getProductPage, pageMetadata } from "@/lib/seo";
+import { maxDiscount } from "@/lib/manufacturers";
 
 const PER_PAGE = 24;
 
@@ -35,9 +36,14 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const { slug, page, category } = await resolve(props);
   if (!category) return { title: "Category not found", ...NOINDEX };
   const name = nameOf(category);
+  // Real best saving in this category, e.g. "Up to 93% Off" (search-result CTR).
+  const off = maxDiscount((await getAllProducts()).filter((p) => p.category === slug));
+  const hook = off >= 10 ? ` – Up to ${off}% Off` : "";
   return pageMetadata({
-    title: `Buy ${name} Medicines Online in India${page > 1 ? ` – Page ${page}` : ""}`,
-    description: `Order genuine ${name.toLowerCase()} medicines online at discounted prices from Onco Life India, a licensed pharmacy with prescription verification and delivery across India.`,
+    title: `${name} Medicines Online in India${hook}${page > 1 ? ` – Page ${page}` : ""}`,
+    description:
+      `Buy genuine ${name.toLowerCase()} medicines online${off >= 10 ? ` at up to ${off}% off MRP` : ""}. ` +
+      `✓ Cash on Delivery ✓ Free delivery above ₹1,100 ✓ Licensed pharmacy, delivery across India.`,
     path: pathFor(slug, page),
   });
 }

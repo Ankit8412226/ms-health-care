@@ -22,11 +22,14 @@ export default function DetailPage({
   initialProduct,
   similar = [],
   saltPage,
+  manufacturerPage,
 }: {
   initialProduct: Product;
   similar?: Product[];
   /** The generic's price-comparison page, e.g. /salt/imatinib. */
   saltPage?: { href: string; label: string; brands: number };
+  /** The manufacturer's page, e.g. /manufacturer/hetero-healthcare. */
+  manufacturerPage?: string;
 }) {
   const { addToCart, wishlist, toggleWishlist, setActivePage, user } = useApp();
 
@@ -336,7 +339,13 @@ export default function DetailPage({
             </div>
             <div className="space-y-1">
               <span className="text-gray-400">Manufacturer:</span>
-              <p className="font-semibold text-gray-800 dark:text-gray-200">{product.manufacturer}</p>
+              <p className="font-semibold text-gray-800 dark:text-gray-200">
+                {manufacturerPage ? (
+                  <Link href={manufacturerPage} className="hover:text-emerald-600 hover:underline">{product.manufacturer}</Link>
+                ) : (
+                  product.manufacturer
+                )}
+              </p>
             </div>
             <div className="space-y-1">
               <span className="text-gray-400">Storage:</span>

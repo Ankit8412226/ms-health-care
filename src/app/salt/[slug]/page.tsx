@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import JsonLd from "@/components/JsonLd";
 import { productHref } from "@/lib/links";
-import { SITE_URL, pageMetadata, type ApiProduct } from "@/lib/seo";
+import { SITE_URL, clip, pageMetadata, type ApiProduct } from "@/lib/seo";
 import { saltHref, strengthLabel } from "@/lib/salt";
 import { cheapest, getSaltGroup, type SaltGroup } from "@/lib/saltPages";
 
@@ -27,10 +27,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({
     // e.g. "Imatinib Price in India – 18 Brands Compared"
     title: `${g.label} Price in India – ${brandCount(g)} Brands Compared`,
-    description:
+    description: clip(
       `Compare ${brandCount(g)} ${g.label}${g.form ? ` ${g.form.toLowerCase()}` : ""} brands in India` +
-      `${strengths.length ? ` (${strengths.slice(0, 3).join(", ")})` : ""}` +
-      `${low ? `, from ${rupees(low.price)}` : ""}. Find the cheapest substitute and buy genuine medicine online.`,
+        `${strengths.length ? ` (${strengths.slice(0, 3).join(", ")})` : ""}` +
+        `${low ? `, from ${rupees(low.price)}` : ""}. ✓ Cheapest substitute ✓ Cash on Delivery ✓ Free delivery above ₹1,100.`
+    ),
     path: saltHref(g.slug),
   });
 }

@@ -4,15 +4,19 @@ import { cache } from "react";
 import DetailPage from "@/components/pages/DetailPage";
 import { parseSalt, rankBySalt, saltHref, saltLabel, saltSlug } from "@/lib/salt";
 import { getSaltGroup } from "@/lib/saltPages";
+import { manufacturerHref, manufacturerOf } from "@/lib/manufacturers";
 import JsonLd from "@/components/JsonLd";
 import { mapApiProduct } from "@/lib/products";
 import { categoryHref, productHref } from "@/lib/links";
 import { SITE_URL, clip, getProduct, getProductPage, pageMetadata, type ApiProduct } from "@/lib/seo";
 
-// Pages are rendered on first request, then cached and refreshed hourly (ISR).
+// Refreshed hourly (ISR). The 100 most popular products are rendered at build
+// time so their first visit (and Googlebot's) is served from cache instead of
+// waiting ~2s for a cold render; the rest render on first request.
 export const revalidate = 3600;
-export function generateStaticParams() {
-  return [];
+export async function generateStaticParams() {
+  const { data } = await getProductPage({ limit: 100, sort: "popular" });
+  return data.filter((p) => p.slug).map((p) => ({ slug: p.slug! }));
 }
 
 type Props = { params: Promise<{ slug: string }> };
@@ -32,30 +36,41 @@ const loadSimilar = cache(async (p: ApiProduct) => {
   return rankBySalt(p, page.data).slice(0, 8);
 });
 
-// Targets "<brand> price in india", "<brand> uses / side effects",
-// "<salt> substitute". "Substitutes" only appears when the page lists some.
+// Titles stay within ~60 characters (before " | Onco Life India") so search
+// results show them whole: the longest variant that fits wins. They target
+// "<brand> price", "<brand> uses", "<brand> substitute"; the salt goes in
+// when there is room, and always in the description.
+const TITLE_MAX = 60;
+
 function titleFor(p: ApiProduct, substitutes: number) {
   const salt = saltLabel(p.salt, p.dosage);
   const showSalt = salt && !p.name.toLowerCase().includes(salt.toLowerCase());
-  return (
-    `${p.name}${showSalt ? ` (${salt})` : ""} – Price in India, Uses, Side Effects` +
-    (substitutes > 0 ? " & Substitutes" : "")
-  );
+  const tail = substitutes > 0 ? "Substitutes" : "Side Effects";
+  const options = [
+    showSalt ? `${p.name} (${salt}) – Price, Uses & ${tail}` : "",
+    `${p.name} – Price in India, Uses & ${tail}`,
+    `${p.name} – Price, Uses & ${tail}`,
+    `${p.name} – Price & Uses`,
+  ].filter(Boolean);
+  return options.find((t) => t.length <= TITLE_MAX) ?? p.name;
 }
 
+const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+
+// Leads with what makes people click: price, saving on MRP, COD, free
+// delivery. All of it is true for every order (see backend DELIVERY rules).
 function descriptionFor(p: ApiProduct, substitutes: number) {
   const salt = saltLabel(p.salt, p.dosage);
   const { strength } = parseSalt(p.salt, p.dosage);
   const composition = [salt, strength.replace(/\+/g, " + ")].filter(Boolean).join(" ");
-  // Some rows have price 0 or pack size "n/a"; leave those out rather than print them.
-  const pack = p.packSize && !/^n\/?a$/i.test(p.packSize.trim()) ? ` for ${p.packSize.toLowerCase()}` : "";
-  const price = (p.price ?? 0) > 0 ? ` at ₹${p.price}${pack}` : "";
-  const check =
-    substitutes > 0
-      ? `Check uses, side effects and ${substitutes} substitute${substitutes > 1 ? "s" : ""} with the same salt.`
-      : "Check uses and side effects.";
+  const price = p.price ?? 0;
+  const mrp = p.regularPrice ?? 0;
+  const save = mrp > price && price > 0 ? Math.floor(((mrp - price) / mrp) * 100) : 0;
+  const priceText = price > 0 ? ` at ${inr(price)}${save >= 5 ? ` (${save}% off MRP)` : ""}` : "";
+  const subs = substitutes > 0 ? ` Compare ${substitutes} same-salt substitute${substitutes > 1 ? "s" : ""}.` : "";
   return clip(
-    `Buy ${p.name}${composition ? ` (${composition})` : ""} online in India${price}. ${check} ${p.shortDescription || ""}`
+    `Buy ${p.name}${composition ? ` (${composition})` : ""} online${priceText}. ` +
+      `✓ 100% genuine ✓ Cash on Delivery ✓ Free delivery above ₹1,100.${subs} ${p.shortDescription || ""}`
   );
 }
 
@@ -84,6 +99,7 @@ export default async function Page({ params }: Props) {
   const similar = await loadSimilar(p);
   // Link to the generic's price-comparison page when one exists.
   const saltGroup = similar.length ? await getSaltGroup(saltSlug(parseSalt(p.salt, p.dosage).key)) : null;
+  const maker = await manufacturerOf(p);
 
   const url = `${SITE_URL}${productHref(p)}`;
   const jsonLd = [
@@ -133,6 +149,7 @@ export default async function Page({ params }: Props) {
         initialProduct={mapApiProduct(p as unknown as Record<string, unknown>)}
         similar={similar.map((r) => mapApiProduct(r as unknown as Record<string, unknown>))}
         saltPage={saltGroup ? { href: saltHref(saltGroup.slug), label: saltGroup.label, brands: saltGroup.products.length } : undefined}
+        manufacturerPage={maker ? manufacturerHref(maker.slug) : undefined}
       />
     </>
   );

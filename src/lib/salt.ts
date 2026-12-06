@@ -95,21 +95,35 @@ export function parseSalt(salt?: string, dosage?: string): SaltInfo {
   // Ingredients are separated by "+", "&", ";", "," or "/" between words.
   // Separators inside parentheses belong to one ingredient's note
   // ("Rotavirus vaccine (live attenuated,oral)"), so blank them first.
-  const names = text
+  const parts = text
     .replace(/\([^)]*\)/g, (m) => m.replace(/[+&;,]/g, " "))
     .split(/\s*(?:\+|&|;|,|\s\/\s)\s*/)
-    .map(ingredientName)
-    .filter(Boolean);
-  const unique = [...new Set(names)].sort();
+    .map((part) => ({ name: ingredientName(part), strengths: strengthsIn(part) }))
+    .filter((p) => p.name);
 
-  let strengths = strengthsIn(text);
-  // Single-ingredient products often keep the strength only in `dosage`.
-  if (strengths.length === 0 && unique.length === 1 && dosage) strengths = strengthsIn(dosage);
+  // One entry per ingredient, in name order (the key must not depend on the
+  // order the label lists them in).
+  const byName = new Map<string, string[]>();
+  for (const p of parts) if (!byName.has(p.name)) byName.set(p.name, p.strengths);
+  const unique = [...byName.keys()].sort();
+
+  // Keep each strength next to its own ingredient, so "Sofosbuvir (400mg) +
+  // Velpatasvir (100mg)" reads "400mg+100mg", not the strengths sorted on
+  // their own ("100mg+400mg", which pairs them with the wrong drug).
+  let strength: string;
+  if (unique.every((n) => byName.get(n)!.length === 1)) {
+    strength = unique.map((n) => byName.get(n)![0]).join("+");
+  } else {
+    let strengths = strengthsIn(text);
+    // Single-ingredient products often keep the strength only in `dosage`.
+    if (strengths.length === 0 && unique.length === 1 && dosage) strengths = strengthsIn(dosage);
+    strength = [...strengths].sort().join("+");
+  }
 
   const words = unique.join(" ").split(" ").filter((w) => w.length > 3);
   const searchTerm = words.sort((a, b) => b.length - a.length)[0] || unique[0] || "";
 
-  return { key: unique.join("+"), strength: [...strengths].sort().join("+"), searchTerm };
+  return { key: unique.join("+"), strength, searchTerm };
 }
 
 type Saltish = { id?: string | number; _id?: string; salt?: string; dosage?: string };

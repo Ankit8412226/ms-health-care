@@ -100,6 +100,7 @@ export default function Footer() {
               {[
                 { label: "Shop Medicines", href: "/shop" },
                 { label: "Medicines by Salt", href: "/salt" },
+                { label: "Shop by Manufacturer", href: "/manufacturer" },
                 { label: "Upload Prescription", href: "/upload" },
                 { label: "Health Blog", href: "/blog" },
                 { label: "Dosage Calculator", href: "/calculator" },
