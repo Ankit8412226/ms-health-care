@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
@@ -507,18 +508,18 @@ export default function HomePage() {
 
               {/* CTA buttons */}
               <div className="flex flex-wrap gap-3.5 justify-center md:justify-start">
-                <button
-                  onClick={() => setActivePage("shop")}
+                <Link
+                  href="/shop"
                   className="flex items-center gap-2 px-7 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl transition-all shadow-xl shadow-emerald-500/25 hover:shadow-emerald-500/45 hover:scale-102 cursor-pointer"
                 >
                   Browse Medicines <ArrowRight className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => setActivePage("upload")}
+                </Link>
+                <Link
+                  href="/upload"
                   className="flex items-center gap-2 px-7 py-3.5 bg-white/60 dark:bg-gray-850/60 backdrop-blur-md border border-gray-250 dark:border-gray-850 text-emerald-800 dark:text-emerald-350 font-bold rounded-2xl hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20 hover:border-emerald-500/30 transition-all cursor-pointer shadow-sm hover:shadow"
                 >
                   <Upload className="w-4 h-4" /> Upload Prescription
-                </button>
+                </Link>
               </div>
 
               {/* Trust stats */}

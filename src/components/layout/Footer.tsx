@@ -98,7 +98,11 @@ export default function Footer() {
             <h4 className="text-sm font-bold text-white mb-4 uppercase tracking-wider">Quick Links</h4>
             <ul className="space-y-2.5">
               {[
+                { label: "Shop Medicines", href: "/shop" },
                 { label: "Medicines by Salt", href: "/salt" },
+                { label: "Upload Prescription", href: "/upload" },
+                { label: "Health Blog", href: "/blog" },
+                { label: "Dosage Calculator", href: "/calculator" },
                 { label: "About Us", href: "/about" },
                 { label: "Contact Us", href: "/contact" },
                 { label: "FAQs", href: "/faq" },

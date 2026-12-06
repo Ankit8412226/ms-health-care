@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useApp, PageName } from "@/context/AppContext";
 import { Product } from "@/types";
 import Image from "next/image";
@@ -364,8 +365,9 @@ export default function Header() {
             )}
 
             {/* Logo */}
-            <button
-              onClick={() => setActivePage("home")}
+            <Link
+              href="/"
+              aria-label="Onco Life India home"
               className="relative h-11 w-44 flex items-center justify-start flex-shrink-0 group cursor-pointer"
             >
               <Image
@@ -386,7 +388,7 @@ export default function Header() {
                 className="object-contain hidden dark:block select-none transition-transform duration-300 group-hover:scale-[1.02]"
                 style={{ mixBlendMode: "screen" }}
               />
-            </button>
+            </Link>
 
             {/* Search bar – desktop */}
             <div className="hidden md:flex flex-1 mx-4" ref={searchRef}>
@@ -442,9 +444,9 @@ export default function Header() {
             {/* Nav links – desktop */}
             <nav className="hidden lg:flex items-center gap-1.5">
               {NAV_LINKS.map((link) => (
-                <button
+                <Link
                   key={link.label}
-                  onClick={() => setActivePage(link.page)}
+                  href={`/${link.page}`}
                   className={`px-4 py-2 rounded-xl text-sm font-semibold tracking-wide transition-all duration-200 cursor-pointer ${
                     activePage === link.page
                       ? "bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 shadow-sm border border-emerald-100/50 dark:border-emerald-900/30"
@@ -452,7 +454,7 @@ export default function Header() {
                   }`}
                 >
                   {link.label}
-                </button>
+                </Link>
               ))}
             </nav>
 
@@ -707,9 +709,10 @@ export default function Header() {
                         { label: "Health Blog", page: "blog" as const, icon: Pill, query: undefined },
                         { label: "My Wishlist", page: "dashboard" as const, icon: Heart, query: "tab=wish" },
                       ].map(({ label, page, icon: Icon, query }) => (
-                        <button
+                        <Link
                           key={label}
-                          onClick={() => { setActivePage(page, query); setMobileOpen(false); }}
+                          href={`${page === "home" ? "/" : `/${page}`}${query ? `?${query}` : ""}`}
+                          onClick={() => setMobileOpen(false)}
                           className={`w-full text-left px-4 py-3 rounded-2xl text-sm font-bold transition-all flex items-center gap-3.5 border ${
                             activePage === page
                               ? "bg-emerald-50/80 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border-emerald-500/10 dark:border-emerald-900/20 shadow-sm"
@@ -725,7 +728,7 @@ export default function Header() {
                           </div>
                           <span className="flex-1">{label}</span>
                           <ChevronRight className="w-4 h-4 text-gray-350 dark:text-gray-650" />
-                        </button>
+                        </Link>
                       ))}
                     </div>
                   </div>
@@ -798,9 +801,9 @@ export default function Header() {
             { icon: Upload, label: "Upload Rx", page: "upload" as const },
             { icon: User, label: "Account", page: user ? "dashboard" as const : "auth" as const },
           ].map(({ icon: Icon, label, page }) => (
-            <button
+            <Link
               key={label}
-              onClick={() => setActivePage(page)}
+              href={page === "home" ? "/" : `/${page}`}
               className={`flex flex-col items-center gap-1 py-1 transition-colors ${
                 activePage === page
                   ? "text-emerald-600 dark:text-emerald-400"
@@ -816,7 +819,7 @@ export default function Header() {
                 )}
               </div>
               <span className="text-[10px] font-medium">{label}</span>
-            </button>
+            </Link>
           ))}
         </div>
       </div>
