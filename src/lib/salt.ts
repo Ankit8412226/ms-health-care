@@ -45,9 +45,21 @@ const NOISE = new Set([
 ]);
 
 // Spelling variants and typos, applied per word.
-const WORD_ALIASES: Record<string, string> = { tazobactum: "tazobactam", alpha: "alfa" };
+const WORD_ALIASES: Record<string, string> = {
+  tazobactum: "tazobactam",
+  alpha: "alfa",
+  // Misspellings in catalogue data, so these join their salt's page.
+  hydoxyurea: "hydroxyurea",
+  bendamustin: "bendamustine",
+  evacizumab: "bevacizumab",
+  yclophosphamide: "cyclophosphamide",
+};
 // Whole-ingredient aliases: Indian labels write epoetin alfa both ways.
-const NAME_ALIASES: Record<string, string> = { erythropoietin: "erythropoietin alfa" };
+const NAME_ALIASES: Record<string, string> = {
+  erythropoietin: "erythropoietin alfa",
+  // Calcium folinate is leucovorin.
+  folinate: "leucovorin",
+};
 
 // Grade and dosage-form words only: used when stripping salt forms too would
 // leave nothing ("Calcium Acetate" is itself the active ingredient).

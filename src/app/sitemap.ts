@@ -4,6 +4,7 @@ import { categoryHref } from "@/lib/links";
 import { saltHref } from "@/lib/salt";
 import { getSaltGroups } from "@/lib/saltPages";
 import { getManufacturerGroups, manufacturerHref } from "@/lib/manufacturers";
+import { conditionHref, getConditions } from "@/lib/conditions";
 
 // Regenerate hourly so new products and blog posts get picked up.
 export const revalidate = 3600;
@@ -16,10 +17,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getSaltGroups(),
   ]);
   const manufacturers = await getManufacturerGroups();
+  const conditions = await getConditions();
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, changeFrequency: "daily", priority: 1 },
     { url: `${SITE_URL}/shop`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${SITE_URL}/cancer`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/salt`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/manufacturer`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/blog`, changeFrequency: "weekly", priority: 0.7 },
@@ -43,6 +46,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: "weekly" as const,
         priority: 0.8,
       })),
+    // Cancer-type pages ("breast cancer medicine price").
+    ...conditions.map((c) => ({
+      url: `${SITE_URL}${conditionHref(c.slug)}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
     // Generic-name price comparison pages ("imatinib price in india").
     ...[...saltGroups.values()].map((g) => ({
       url: `${SITE_URL}${saltHref(g.slug)}`,

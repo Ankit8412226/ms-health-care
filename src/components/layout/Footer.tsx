@@ -99,6 +99,7 @@ export default function Footer() {
             <ul className="space-y-2.5">
               {[
                 { label: "Shop Medicines", href: "/shop" },
+                { label: "Cancer Medicines by Type", href: "/cancer" },
                 { label: "Medicines by Salt", href: "/salt" },
                 { label: "Shop by Manufacturer", href: "/manufacturer" },
                 { label: "Upload Prescription", href: "/upload" },

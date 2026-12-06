@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
 import PageHero from "@/components/seo/PageHero";
-import PriceList from "@/components/seo/PriceList";
+import PriceList, { rupees } from "@/components/seo/PriceList";
 import Faq from "@/components/seo/Faq";
 import HelpCard from "@/components/seo/HelpCard";
 import { productHref } from "@/lib/links";
@@ -12,6 +12,7 @@ import { SITE_URL, clip, pageMetadata } from "@/lib/seo";
 import { manufacturerHref, manufacturerOf } from "@/lib/manufacturers";
 import { saltHref, strengthLabel } from "@/lib/salt";
 import { cheapest, getSaltGroup, type SaltGroup } from "@/lib/saltPages";
+import { conditionHref, conditionsForSalt } from "@/lib/conditions";
 
 // Rendered on first request, cached and refreshed hourly with live prices (ISR).
 export const revalidate = 3600;
@@ -35,7 +36,6 @@ const samePack = (list: { packSize?: string }[]) => {
   return units.length > 1 && units.every((u) => u !== null && u === units[0]);
 };
 
-const rupees = (n?: number) => `₹${(n ?? 0).toLocaleString("en-IN")}`;
 const brandCount = (g: SaltGroup) => g.products.length;
 const strengthList = (g: SaltGroup) => g.strengths.map((s) => strengthLabel(s.strength)).filter(Boolean);
 
@@ -139,6 +139,7 @@ export default async function Page({ params }: Props) {
     },
   ];
 
+  const usedIn = await conditionsForSalt(g.key);
   const priced = (list: typeof g.products) => list.filter((p) => (p.price ?? 0) > 0);
   // Manufacturer pages for the companies that make this salt (internal links).
   const makers = new Map<string, { href: string; name: string }>();
@@ -228,6 +229,23 @@ export default async function Page({ params }: Props) {
           );
         })}
       </div>
+
+      {usedIn.length > 0 && (
+        <section className="mt-10">
+          <h2 className="text-sm font-black uppercase tracking-wider text-gray-500 mb-3">{g.label} is used in</h2>
+          <div className="flex flex-wrap gap-2">
+            {usedIn.map((c) => (
+              <Link
+                key={c.slug}
+                href={conditionHref(c.slug)}
+                className="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-900 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition-colors"
+              >
+                {c.name} medicines
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {makers.size > 0 && (
         <section className="mt-10">

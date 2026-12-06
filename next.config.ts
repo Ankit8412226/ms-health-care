@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
       // other pharmacy sites) use, so send it there instead of a 404.
       { source: "/brands", destination: "/manufacturer", permanent: true },
       { source: "/brands/:slug", destination: "/manufacturer/:slug", permanent: true },
+      // Salt page that existed under a misspelling before the alias fix.
+      { source: "/salt/hydoxyurea", destination: "/salt/hydroxyurea", permanent: true },
     ];
   },
   // Basic hardening headers. HSTS is already sent by Vercel. No CSP here:
