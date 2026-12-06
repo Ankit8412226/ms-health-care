@@ -4,11 +4,11 @@ import JsonLd from "@/components/JsonLd";
 import { SITE_URL, SITE_NAME, hreflang } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  // "Delhi NCR" for local searches ("cancer medicine supplier delhi"); the
-  // pharmacy is in Loni, Ghaziabad, which is in NCR.
-  title: { absolute: "Cancer Medicines Online in Delhi NCR & India | Onco Life India" },
+  // Targets "onco medicine(s)" and "cancer medicines online". "Delhi NCR" for
+  // local searches stays in the description; the pharmacy is in Loni (NCR).
+  title: { absolute: "Onco & Cancer Medicines Online in India | Onco Life India" },
   description:
-    "Genuine anti-cancer & specialty medicines at big discounts. ✓ Cash on Delivery ✓ Free delivery above ₹1,100 ✓ Cold-chain shipping. Licensed pharmacy, Delhi NCR.",
+    "Buy genuine onco (cancer) medicines online at low prices. ✓ Cash on Delivery ✓ Free delivery above ₹1,100 ✓ Cold-chain shipping. Licensed pharmacy, Delhi NCR.",
   alternates: { canonical: "/", languages: hreflang("/") },
 };
 

@@ -9,9 +9,9 @@ import InfoCard from "@/components/seo/InfoCard";
 export const revalidate = 3600;
 
 export const metadata = pageMetadata({
-  title: "Cancer Medicines by Type – Price List in India",
+  title: "Onco Medicines by Cancer Type – Price List in India",
   description:
-    "Find medicines for breast, lung, prostate, blood cancer and more, grouped by cancer type. Compare prices of genuine brands. ✓ Cash on Delivery ✓ Free delivery above ₹1,100.",
+    "Onco medicines for breast, lung, prostate, blood cancer and more, grouped by cancer type. Compare prices of genuine brands. ✓ Cash on Delivery ✓ Free delivery above ₹1,100.",
   path: "/cancer",
 });
 
@@ -25,8 +25,8 @@ export default async function Page() {
       <PageHero
         crumbs={[{ label: "Home", href: "/" }, { label: "Cancer Medicines" }]}
         eyebrow="Medicines by cancer type"
-        title="Cancer Medicines by Type"
-        intro="Choose a cancer type to see the medicines used in its treatment, grouped by how they work, with prices of every brand we stock."
+        title="Onco Medicines by Cancer Type"
+        intro="Onco (oncology) medicines are the medicines used to treat cancer. Choose a cancer type to see the medicines used in its treatment, grouped by how they work, with prices of every brand we stock."
         stats={[
           { label: "Cancer types", value: String(conditions.length) },
           { label: "Brands", value: brands.toLocaleString("en-IN") },

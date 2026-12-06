@@ -4,16 +4,16 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { blogHref, productHref } from "@/lib/links";
+import { CONDITIONS, conditionHref } from "@/lib/conditionsData";
 import { Product } from "@/types";
 import ProductCard from "@/components/ProductCard";
 import { useProductSearch } from "@/lib/useProductSearch";
 import { SearchDropdown } from "@/components/layout/Header";
-import Marquee from "@/components/magicui/marquee";
 import SliderBanner from "@/components/ui/SliderBanner";
 import {
   Search, ArrowRight, Pill, Activity, HeartPulse, Sparkles, Baby, Sun, Leaf,
   ShieldCheck, ShieldAlert, LayoutGrid, Folder, Truck, Clock, CreditCard, Upload,
-  Star, ChevronRight, Smartphone, Play, CheckCircle2, X,
+  ChevronRight, Smartphone, Play, CheckCircle2, X,
   Mail, MapPin, Bone, Droplet, Wind, Syringe, Heart, Moon, BookOpen, User, Calendar
 } from "lucide-react";
 import Image from "next/image";
@@ -191,6 +191,10 @@ function BmiCalculatorWidget() {
 
 const FAQ_ITEMS = [
   {
+    q: "What are onco medicines?",
+    a: "Onco (oncology) medicines are medicines used to treat cancer — chemotherapy, targeted therapy, hormone therapy and immunotherapy — along with supportive medicines that manage side effects such as low blood counts and nausea. Most are prescription medicines and should be taken only as advised by your oncologist.",
+  },
+  {
     q: "Is Onco Life India a licensed online pharmacy in India?",
     a: "Yes. Onco Life India operates under a drug licence issued under the Drugs & Cosmetics Act, 1940. All medicines are sourced from licensed manufacturers and distributors."
   },
@@ -268,32 +272,6 @@ const FALLBACK_CATEGORIES = [
   { id: "ayurvedic",    name: "Ayurvedic",            icon: "Leaf"        },
 ];
 
-const TESTIMONIALS = [
-  {
-    id: 1,
-    name: "Dr. Ramesh Mehta",
-    role: "Senior Oncologist",
-    text: "Onco Life India has revolutionized how my patients access oncology and critical care medicines. Fast delivery and 100% genuine products.",
-    rating: 5,
-    avatar: "/avatar-ramesh.png"
-  },
-  {
-    id: 2,
-    name: "Priya Sharma",
-    role: "Chronic Patient",
-    text: "I order my transplant medicines monthly. The pricing is transparent and customer care assists with prescription validation so smoothly.",
-    rating: 5,
-    avatar: "/avatar-sneha.png"
-  },
-  {
-    id: 3,
-    name: "Amit Patel",
-    role: "Caregiver",
-    text: "Their AI OCR prescription scanner makes ordering complex medicines extremely easy. Highly recommended for senior care.",
-    rating: 5,
-    avatar: "/avatar-amit.png"
-  }
-];
 
 export default function HomePage() {
   const { setActivePage, setSelectedProductId, products, categories, blogs, subscribeNewsletter, searchProducts } = useApp();
@@ -444,7 +422,7 @@ export default function HomePage() {
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight">
-                <span className="text-gray-900 dark:text-white">Buy Cancer &amp; Specialty Medicines</span>
+                <span className="text-gray-900 dark:text-white">Buy Onco &amp; Cancer Medicines</span>
                 <br />
                 <span className="gradient-text drop-shadow-[0_1px_1px_rgba(16,185,129,0.05)]">Online in India</span>
               </h1>
@@ -625,6 +603,44 @@ export default function HomePage() {
               </div>
             );
           })()}
+        </div>
+      </section>
+
+      {/* ===== ONCO MEDICINES BY CANCER TYPE ===== */}
+      {/* Crawlable links from the home page (our best-indexed page) to every
+          cancer-type page; also targets "onco medicine". */}
+      <section className="py-16 bg-gray-50 dark:bg-gray-900/50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="text-center mb-10">
+            <h2 className="text-3xl font-black text-gray-900 dark:text-white">Onco Medicines by Cancer Type</h2>
+            <p className="text-gray-500 mt-2 font-medium max-w-2xl mx-auto">
+              Genuine oncology medicines for every major cancer — chemotherapy, targeted and hormone therapy, with prices of every brand we stock.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+            {CONDITIONS.slice(0, 15).map((c) => (
+              <Link
+                key={c.slug}
+                href={conditionHref(c.slug)}
+                className="group p-[1px] rounded-2xl bg-gradient-to-b from-gray-200 to-gray-100 dark:from-gray-800 dark:to-gray-900 hover:from-emerald-500 hover:to-teal-500 transition-all"
+              >
+                <span className="flex items-center justify-between gap-2 h-full rounded-2xl bg-white dark:bg-gray-950 px-4 py-3.5">
+                  <span className="text-sm font-bold text-gray-700 dark:text-gray-300 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                    {c.name}
+                  </span>
+                  <ArrowRight className="w-4 h-4 text-gray-300 group-hover:text-emerald-500 flex-shrink-0" />
+                </span>
+              </Link>
+            ))}
+          </div>
+          <div className="flex flex-wrap justify-center gap-3 mt-8">
+            <Link href="/cancer" className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md shadow-emerald-600/20 transition-colors">
+              All cancer types
+            </Link>
+            <Link href="/salt" className="px-6 py-2.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 font-bold rounded-xl border border-emerald-200 dark:border-emerald-800/60 transition-colors">
+              Medicines by salt
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -900,45 +916,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ===== TESTIMONIALS ===== */}
-      <section className="py-20 bg-gray-50/50 dark:bg-gray-900/30 overflow-hidden relative bg-grid">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-12 relative z-10">
-          <div className="text-center space-y-3">
-            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest">Testimonials</span>
-            <h2 className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white">Trusted by Thousands</h2>
-            <p className="text-gray-500 max-w-xl mx-auto font-medium text-sm">See how Onco Life India helps families across India manage their health and medicine prescriptions effortlessly.</p>
-          </div>
-        </div>
-        <Marquee pauseOnHover className="[--duration:40s] relative z-10">
-          {TESTIMONIALS.map((t) => (
-            <div 
-              key={t.id} 
-              className="w-80 mx-4 p-6 sm:p-7 bg-white dark:bg-gray-900/80 rounded-3xl border border-gray-150/70 dark:border-gray-800/80 shadow-md hover:shadow-xl hover:border-emerald-500/20 dark:hover:border-emerald-500/30 transition-all duration-300 flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center gap-1 mb-4">
-                  {Array.from({ length: t.rating }).map((_, i) => (
-                    <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                  ))}
-                </div>
-                <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-350 leading-relaxed font-medium mb-6 italic">
-                  &ldquo;{t.text}&rdquo;
-                </p>
-              </div>
-              <div className="flex items-center gap-3 border-t border-gray-100 dark:border-gray-800/80 pt-4">
-                <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-100 relative border border-emerald-500/10 flex-shrink-0">
-                  <Image src={t.avatar} alt={t.name} fill sizes="40px" className="object-cover" />
-                </div>
-                <div>
-                  <div className="text-xs sm:text-sm font-bold text-gray-800 dark:text-white leading-tight">{t.name}</div>
-                  <div className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mt-0.5">Verified Patient</div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </Marquee>
-      </section>
-
       {/* ===== APP DOWNLOAD ===== */}
       <section className="py-24 bg-gradient-to-br from-slate-900 via-emerald-950 to-cyan-950 text-white relative overflow-hidden border-t border-emerald-950/20">
         {/* Intersecting grid background pattern */}
@@ -953,33 +930,31 @@ export default function HomePage() {
                 Mobile Healthcare
               </span>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight tracking-tight">
-                Manage Your Healthcare From the App
+                Onco Life India App – Coming Soon
               </h2>
               <p className="text-gray-300 text-base sm:text-lg leading-relaxed font-medium">
-                Get exclusive app-only discounts, real-time prescription approvals, medicine refills, and active video consultations with practitioners.
+                Order medicines, upload prescriptions and track your deliveries from your phone. Until then, everything is available right here on the website.
               </p>
               <div className="flex flex-wrap gap-4 justify-center md:justify-start w-full">
-                <button className="flex items-center gap-3 bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 rounded-2xl px-5 py-3 transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-lg shadow-black/10">
+                <div aria-disabled="true" className="flex items-center gap-3 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-5 py-3 opacity-80 cursor-default select-none">
                   <Play className="w-7 h-7 text-emerald-400" />
                   <div className="text-left">
-                    <div className="text-[10px] opacity-70 font-semibold uppercase tracking-wider">GET IT ON</div>
+                    <div className="text-[10px] opacity-70 font-semibold uppercase tracking-wider">Coming soon on</div>
                     <div className="text-sm font-black">Google Play</div>
                   </div>
-                </button>
-                <button className="flex items-center gap-3 bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 rounded-2xl px-5 py-3 transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-lg shadow-black/10">
+                </div>
+                <div aria-disabled="true" className="flex items-center gap-3 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-5 py-3 opacity-80 cursor-default select-none">
                   <Smartphone className="w-7 h-7 text-emerald-400" />
                   <div className="text-left">
-                    <div className="text-[10px] opacity-70 font-semibold uppercase tracking-wider">DOWNLOAD ON</div>
+                    <div className="text-[10px] opacity-70 font-semibold uppercase tracking-wider">Coming soon on</div>
                     <div className="text-sm font-black">App Store</div>
                   </div>
-                </button>
+                </div>
               </div>
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-6 gap-y-2 text-xs font-bold text-gray-300 w-full">
-                <span className="flex items-center gap-1 text-amber-400">★ 4.9 <span className="text-gray-400 font-medium">Rating</span></span>
+                <span>Android &amp; iOS</span>
                 <span className="text-emerald-500">•</span>
-                <span>10M+ Downloads</span>
-                <span className="text-emerald-500">•</span>
-                <span>Free to Install</span>
+                <span>Free to install</span>
               </div>
             </div>
 
