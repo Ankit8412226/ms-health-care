@@ -115,6 +115,9 @@ export function clip(text: string | undefined, max = 158): string {
   return clean.slice(0, clean.lastIndexOf(" ", max - 1)).replace(/[,.;:\-–\s]+$/, "") + "…";
 }
 
+/** Self-referencing hreflang: the site is English for India and the default for everyone else. */
+export const hreflang = (path: string) => ({ "en-IN": path, "x-default": path });
+
 /** Build page metadata with consistent canonical / OG / Twitter fields. */
 export function pageMetadata({
   title,
@@ -132,7 +135,7 @@ export function pageMetadata({
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, languages: hreflang(path) },
     openGraph: { type, url: path, siteName: SITE_NAME, locale: "en_IN", title, description, images: [image] },
     twitter: { card: "summary_large_image", title, description, images: [image] },
   };

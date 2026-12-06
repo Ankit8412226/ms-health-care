@@ -66,9 +66,6 @@ export const metadata: Metadata = {
   creator: "Onco Life India",
   publisher: "Onco Life India Pvt. Ltd.",
   metadataBase: new URL("https://www.oncolifeindia.com"),
-  icons: {
-    icon: "/favicon.ico",
-  },
   openGraph: {
     type: "website",
     locale: "en_IN",
@@ -115,7 +112,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const categories = await getAllCategories();
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en-IN" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body>
         <JsonLd data={organizationJsonLd} />
         <AppProvider initialCategories={categories}>

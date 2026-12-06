@@ -545,10 +545,12 @@ export default function HomePage() {
                 <div className="absolute inset-8 rounded-[2rem] overflow-hidden shadow-2xl border border-white/50 dark:border-gray-800/40">
                   <Image
                     src="/image copy 3.png"
-                    alt="Healthcare"
+                    alt="Family with medical cross and healthcare icons – medicines for the whole family"
                     fill
+                    sizes="(min-width: 768px) 384px, 16px"
+                    loading="eager"
+                    fetchPriority="high"
                     className="object-cover"
-                    priority
                   />
                 </div>
                 {/* Floating cards */}
@@ -706,8 +708,9 @@ export default function HomePage() {
                 <div className="absolute inset-2 rounded-[2rem] overflow-hidden shadow-2xl border border-white/10">
                   <Image
                     src="/image copy 4.png"
-                    alt="Onco Life India Sourcing Lab"
+                    alt="Doctor using a tablet for online pharmacy and prescription services"
                     fill
+                    sizes="(min-width: 768px) 512px, 100vw"
                     className="object-cover"
                   />
                 </div>
@@ -846,7 +849,7 @@ export default function HomePage() {
             ].map((post, idx) => (
               <div key={idx} className="group flex flex-col bg-gray-50 dark:bg-gray-900 rounded-3xl border border-gray-150/50 dark:border-gray-800 overflow-hidden shadow-sm hover:shadow-xl transition-all hover:-translate-y-1">
                 <div className="relative aspect-video overflow-hidden">
-                  <Image src={post.image} alt={post.title} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
+                  <Image src={post.image} alt={post.title} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover group-hover:scale-105 transition-transform duration-500" />
                   <span className="absolute top-4 left-4 bg-emerald-600 text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
                     {post.category}
                   </span>
@@ -937,7 +940,7 @@ export default function HomePage() {
               </div>
               <div className="flex items-center gap-3 border-t border-gray-100 dark:border-gray-800/80 pt-4">
                 <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-100 relative border border-emerald-500/10 flex-shrink-0">
-                  <Image src={t.avatar} alt={t.name} fill className="object-cover" />
+                  <Image src={t.avatar} alt={t.name} fill sizes="40px" className="object-cover" />
                 </div>
                 <div>
                   <div className="text-xs sm:text-sm font-bold text-gray-800 dark:text-white leading-tight">{t.name}</div>

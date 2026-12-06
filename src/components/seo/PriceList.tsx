@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ShieldCheck, Trophy } from "lucide-react";
 import SafeImage from "@/components/SafeImage";
 import { IMAGE_WIDTHS } from "@/lib/imageUrl";
-import { productHref } from "@/lib/links";
+import { productAlt, productHref } from "@/lib/links";
 import type { ApiProduct } from "@/lib/seo";
 
 export const rupees = (n?: number) => `₹${Math.round(n ?? 0).toLocaleString("en-IN")}`;
@@ -48,7 +48,7 @@ export default function PriceList({
               <div className="relative w-14 h-14 sm:w-16 sm:h-16 flex-shrink-0 rounded-xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 overflow-hidden">
                 <SafeImage
                   src={p.image}
-                  alt={p.name || ""}
+                  alt={productAlt(p)}
                   fill
                   cldWidth={IMAGE_WIDTHS.thumbnail}
                   sizes="64px"

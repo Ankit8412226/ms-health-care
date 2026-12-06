@@ -11,6 +11,21 @@ const nextConfig: NextConfig = {
       { source: "/brands/:slug", destination: "/manufacturer/:slug", permanent: true },
     ];
   },
+  // Basic hardening headers. HSTS is already sent by Vercel. No CSP here:
+  // Razorpay and third-party scripts would need a carefully tested allowlist.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), interest-cohort=()" },
+        ],
+      },
+    ];
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [

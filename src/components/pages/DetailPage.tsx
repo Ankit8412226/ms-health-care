@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useApp } from "@/context/AppContext";
-import { categoryHref } from "@/lib/links";
+import { categoryHref, productAlt } from "@/lib/links";
 import { Product } from "@/types";
 import ProductCard from "@/components/ProductCard";
 import {
@@ -189,7 +189,7 @@ export default function DetailPage({
           >
             <SafeImage
               src={selectedImage || product.image}
-              alt={product.name}
+              alt={productAlt(product)}
               fill
               sizes="(max-width: 768px) 100vw, 50vw"
               className="object-cover transition-transform duration-100"
@@ -237,7 +237,7 @@ export default function DetailPage({
                   >
                     <SafeImage
                       src={img.thumbnail || img.src || product.image}
-                      alt={img.alt || product.name}
+                      alt={img.alt || productAlt(product)}
                       fill
                       sizes="100px"
                       className="object-cover hover:opacity-80"

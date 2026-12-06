@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import HomePage from "@/components/pages/HomePage";
 import JsonLd from "@/components/JsonLd";
-import { SITE_URL, SITE_NAME } from "@/lib/seo";
+import { SITE_URL, SITE_NAME, hreflang } from "@/lib/seo";
 
 export const metadata: Metadata = {
   // "Delhi NCR" for local searches ("cancer medicine supplier delhi"); the
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: { absolute: "Cancer Medicines Online in Delhi NCR & India | Onco Life India" },
   description:
     "Genuine anti-cancer & specialty medicines at big discounts. ✓ Cash on Delivery ✓ Free delivery above ₹1,100 ✓ Cold-chain shipping. Licensed pharmacy, Delhi NCR.",
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", languages: hreflang("/") },
 };
 
 const websiteJsonLd = {

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useApp } from "@/context/AppContext";
-import { productHref } from "@/lib/links";
+import { productAlt, productHref } from "@/lib/links";
 import { Product } from "@/types";
 import { Heart, ShoppingCart, Star, Eye, ShieldCheck } from "lucide-react";
 import SafeImage from "@/components/SafeImage";
@@ -49,7 +49,7 @@ export default function ProductCard({ product }: { product: Product }) {
         <div className="relative w-full h-full transition-transform duration-500 group-hover:scale-105">
           <SafeImage
             src={product.image}
-            alt={product.name}
+            alt={productAlt(product)}
             fill
             cldWidth={IMAGE_WIDTHS.card}
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"

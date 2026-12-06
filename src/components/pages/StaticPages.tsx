@@ -103,8 +103,9 @@ export default function StaticPages() {
                 <div className="relative w-full aspect-[4/3] sm:aspect-square rounded-[2rem] overflow-hidden shadow-2xl border border-gray-150 dark:border-gray-800">
                   <Image
                     src="/image copy 4.png"
-                    alt="Pharmacy Workstation"
+                    alt="Doctor using a tablet for online pharmacy and prescription services"
                     fill
+                    sizes="(min-width: 1024px) 40vw, 100vw"
                     className="object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
@@ -144,8 +145,9 @@ export default function StaticPages() {
                 <div className="relative w-full aspect-[4/3] sm:aspect-square rounded-[2rem] overflow-hidden shadow-2xl border border-gray-150 dark:border-gray-800">
                   <Image
                     src="/image copy 5.png"
-                    alt="Clinical Quality Control"
+                    alt="Basket of medicines in front of pharmacy shelves"
                     fill
+                    sizes="(min-width: 1024px) 40vw, 100vw"
                     className="object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
