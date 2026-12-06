@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
 import PageHero from "@/components/seo/PageHero";
-import PriceList, { rupees } from "@/components/seo/PriceList";
+import ProductCard from "@/components/ProductCard";
+import { rupees } from "@/components/seo/PriceList";
+import { mapApiProduct } from "@/lib/products";
 import Faq from "@/components/seo/Faq";
 import HelpCard from "@/components/seo/HelpCard";
 import { productHref } from "@/lib/links";
@@ -149,7 +151,7 @@ export default async function Page({ params }: Props) {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
       <JsonLd data={jsonLd} />
 
       <PageHero
@@ -177,12 +179,12 @@ export default async function Page({ params }: Props) {
         ]}
       >
         {g.strengths.length > 1 && (
-          <nav aria-label="Strengths" className="mt-5 flex flex-wrap gap-2">
+          <nav aria-label="Strengths" className="mt-4 flex flex-wrap gap-2">
             {g.strengths.map((s) => (
               <a
                 key={s.strength || "other"}
                 href={`#s-${(s.strength || "other").replace(/[^a-z0-9]/gi, "")}`}
-                className="text-xs font-bold px-3 py-1.5 rounded-full bg-white/80 dark:bg-gray-900/70 border border-emerald-200/60 dark:border-gray-800 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition-colors"
+                className="inline-block px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:border-emerald-500 hover:text-emerald-700 transition-colors"
               >
                 {s.strength ? strengthLabel(s.strength) : "Other"} · {s.products.length}
               </a>
@@ -191,7 +193,7 @@ export default async function Page({ params }: Props) {
         )}
       </PageHero>
 
-      <div className="space-y-6">
+      <div className="space-y-12">
         {g.strengths.map((s) => {
           const list = priced(s.products);
           const lo = list[0];
@@ -205,40 +207,41 @@ export default async function Page({ params }: Props) {
             <section
               key={s.strength || "other"}
               id={`s-${(s.strength || "other").replace(/[^a-z0-9]/gi, "")}`}
-              className="scroll-mt-24 rounded-3xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-950 overflow-hidden shadow-sm"
+              className="scroll-mt-24"
             >
-              <div className="flex flex-wrap items-end justify-between gap-3 px-5 py-4 border-b border-gray-100 dark:border-gray-800 bg-gray-50/60 dark:bg-gray-900/40">
-                <div>
-                  <h2 className="text-lg font-black text-gray-900 dark:text-white">{title} price</h2>
-                  <p className="text-xs text-gray-500 mt-0.5">
-                    {s.products.length} brand{s.products.length > 1 ? "s" : ""}
-                    {lo && hi && list.length > 1 ? ` · ${rupees(lo.price)} – ${rupees(hi.price)}` : ""}
-                  </p>
-                </div>
+              <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 mb-4">
+                <h2 className="text-lg sm:text-xl font-black text-gray-900 dark:text-white">
+                  {title} price
+                  <span className="ml-2 text-sm font-semibold text-gray-400">
+                    ({s.products.length} brand{s.products.length > 1 ? "s" : ""}
+                    {lo && hi && list.length > 1 ? ` · ${rupees(lo.price)} – ${rupees(hi.price)}` : ""})
+                  </span>
+                </h2>
                 {saving > 0 && (
-                  <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-950/50 px-3 py-1.5 rounded-full">
-                    Save up to {rupees(saving)} by choosing the lowest-priced brand
+                  <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                    Save up to {rupees(saving)} with the lowest-priced brand
                   </span>
                 )}
               </div>
-              <PriceList
-                products={s.products}
-                highlightId={comparable && list.length > 1 ? cheapest(s.products)?._id : undefined}
-              />
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+                {s.products.map((p) => (
+                  <ProductCard key={p._id} product={mapApiProduct(p as unknown as Record<string, unknown>)} />
+                ))}
+              </div>
             </section>
           );
         })}
       </div>
 
       {usedIn.length > 0 && (
-        <section className="mt-10">
-          <h2 className="text-sm font-black uppercase tracking-wider text-gray-500 mb-3">{g.label} is used in</h2>
+        <section className="mt-14 border-t border-gray-100 dark:border-gray-800 pt-8">
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">{g.label} is used in</h2>
           <div className="flex flex-wrap gap-2">
             {usedIn.map((c) => (
               <Link
                 key={c.slug}
                 href={conditionHref(c.slug)}
-                className="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-900 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition-colors"
+                className="inline-block px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:border-emerald-500 hover:text-emerald-700 transition-colors"
               >
                 {c.name} medicines
               </Link>
@@ -249,13 +252,13 @@ export default async function Page({ params }: Props) {
 
       {makers.size > 0 && (
         <section className="mt-10">
-          <h2 className="text-sm font-black uppercase tracking-wider text-gray-500 mb-3">Manufacturers of {g.label}</h2>
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Manufacturers of {g.label}</h2>
           <div className="flex flex-wrap gap-2">
             {[...makers.values()].map((m) => (
               <Link
                 key={m.href}
                 href={m.href}
-                className="text-xs font-semibold px-3 py-1.5 rounded-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:border-emerald-500 hover:text-emerald-700 transition-colors"
+                className="inline-block px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:border-emerald-500 hover:text-emerald-700 transition-colors"
               >
                 {m.name}
               </Link>

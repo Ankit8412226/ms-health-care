@@ -123,9 +123,10 @@ export default async function Page({ params }: Props) {
         itemCondition: "https://schema.org/NewCondition",
         seller: { "@id": `${SITE_URL}/#organization` },
       },
-      ...(p.reviewCount && p.rating
-        ? { aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating, reviewCount: p.reviewCount } }
-        : {}),
+      // No aggregateRating: current ratings come from seeded sample reviews
+      // (backend/src/seedReviews.js). Marking those up violates Google's
+      // review-snippet policy. Add it back once ratings come only from real
+      // verified orders.
     },
     {
       "@context": "https://schema.org",

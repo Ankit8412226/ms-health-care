@@ -110,12 +110,12 @@ export default async function Page({ params }: Props) {
         ]}
       >
         {sections.length > 1 && (
-          <nav aria-label="Therapy areas" className="mt-5 flex flex-wrap gap-2">
+          <nav aria-label="Therapy areas" className="mt-4 flex flex-wrap gap-2">
             {sections.map((c) => (
               <a
                 key={c.slug}
                 href={`#c-${c.slug}`}
-                className="text-xs font-bold px-3 py-1.5 rounded-full bg-white/80 dark:bg-gray-900/70 border border-emerald-200/60 dark:border-gray-800 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition-colors capitalize"
+                className="inline-block px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:border-emerald-500 hover:text-emerald-700 transition-colors capitalize"
               >
                 {c.name} · {c.products.length}
               </a>
@@ -146,8 +146,8 @@ export default async function Page({ params }: Props) {
       </div>
 
       {salts.size > 0 && (
-        <section className="mt-12">
-          <h2 className="text-sm font-black uppercase tracking-wider text-gray-500 mb-3">
+        <section className="mt-14 border-t border-gray-100 dark:border-gray-800 pt-8">
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
             Compare {m.name} medicines with other brands
           </h2>
           <div className="flex flex-wrap gap-2">
@@ -155,7 +155,7 @@ export default async function Page({ params }: Props) {
               <Link
                 key={slug}
                 href={saltHref(slug)}
-                className="text-xs font-semibold px-3 py-1.5 rounded-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:border-emerald-500 hover:text-emerald-700 transition-colors"
+                className="inline-block px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:border-emerald-500 hover:text-emerald-700 transition-colors"
               >
                 {label} prices
               </Link>

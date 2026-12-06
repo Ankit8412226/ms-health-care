@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
 import ProductCard from "@/components/ProductCard";
 import PageHero from "@/components/seo/PageHero";
 import Faq from "@/components/seo/Faq";
 import HelpCard from "@/components/seo/HelpCard";
+import InfoCard from "@/components/seo/InfoCard";
 import { rupees } from "@/components/seo/PriceList";
 import { mapApiProduct } from "@/lib/products";
 import { productHref } from "@/lib/links";
@@ -113,7 +113,7 @@ export default async function Page({ params }: Props) {
   ];
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
       <JsonLd data={jsonLd} />
 
       <PageHero
@@ -129,12 +129,12 @@ export default async function Page({ params }: Props) {
         ]}
       >
         {c.sections.length > 1 && (
-          <nav aria-label="Medicine groups" className="mt-5 flex flex-wrap gap-2">
+          <nav aria-label="Medicine groups" className="mt-4 flex flex-wrap gap-2">
             {c.sections.map((s, i) => (
               <a
                 key={s.title}
                 href={`#g-${i}`}
-                className="text-xs font-bold px-3 py-1.5 rounded-full bg-white/80 dark:bg-gray-900/70 border border-emerald-200/60 dark:border-gray-800 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition-colors"
+                className="inline-block px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:border-emerald-500 hover:text-emerald-700 transition-colors"
               >
                 {s.title}
               </a>
@@ -144,56 +144,38 @@ export default async function Page({ params }: Props) {
       </PageHero>
 
       {c.intro.length > 1 && (
-        <div className="mb-8 space-y-3 text-sm sm:text-[15px] text-gray-600 dark:text-gray-300 leading-relaxed max-w-3xl">
+        <div className="-mt-4 mb-10 space-y-3 text-sm text-gray-600 dark:text-gray-400 leading-relaxed max-w-3xl">
           {c.intro.slice(1).map((t) => <p key={t}>{t}</p>)}
         </div>
       )}
 
-      <div className="space-y-6">
+      <div className="space-y-12">
         {c.sections.map((s, i) => (
-          <section
-            key={s.title}
-            id={`g-${i}`}
-            className="scroll-mt-24 rounded-3xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-950 overflow-hidden shadow-sm"
-          >
-            <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800 bg-gray-50/60 dark:bg-gray-900/40">
-              <h2 className="text-lg font-black text-gray-900 dark:text-white">{s.title}</h2>
-              <p className="text-xs sm:text-sm text-gray-500 mt-0.5">{s.note}</p>
+          <section key={s.title} id={`g-${i}`} className="scroll-mt-24">
+            <div className="mb-4">
+              <h2 className="text-lg sm:text-xl font-black text-gray-900 dark:text-white">
+                {s.title}
+                <span className="ml-2 text-sm font-semibold text-gray-400">({s.entries.length})</span>
+              </h2>
+              <p className="mt-1 text-sm text-gray-500">{s.note}</p>
             </div>
-            <ul className="divide-y divide-gray-100 dark:divide-gray-800/70">
+            <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
               {s.entries.map((e) => {
                 const lo = cheapest(e.products);
                 return (
                   <li key={e.key}>
-                    <Link
+                    <InfoCard
                       href={entryHref(e)}
-                      className="group flex items-center gap-4 px-5 py-3.5 hover:bg-gray-50/80 dark:hover:bg-gray-900/40 transition-colors"
-                    >
-                      <div className="flex-1 min-w-0">
-                        <div className="font-bold text-sm sm:text-[15px] text-gray-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
-                          {e.label}
-                          {e.form && <span className="font-medium text-gray-500"> · {e.form}</span>}
-                        </div>
-                        <div className="mt-0.5 text-xs text-gray-500 truncate">
-                          {e.products.slice(0, 4).map((p) => p.name).join(", ")}
-                          {e.products.length > 4 ? ` +${e.products.length - 4} more` : ""}
-                        </div>
-                      </div>
-                      <div className="text-right flex-shrink-0">
-                        {lo ? (
-                          <>
-                            <div className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">from</div>
-                            <div className="font-black text-gray-900 dark:text-white">{rupees(lo.price)}</div>
-                          </>
-                        ) : (
-                          <span className="text-xs text-gray-400">On request</span>
-                        )}
-                      </div>
-                      <span className="hidden sm:inline-flex text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-1 rounded-lg whitespace-nowrap">
-                        {e.products.length} brand{e.products.length > 1 ? "s" : ""}
-                      </span>
-                      <ArrowRight className="hidden sm:block w-4 h-4 text-gray-300 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all flex-shrink-0" />
-                    </Link>
+                      label={e.form || "Medicine"}
+                      title={e.label}
+                      sub={`${e.products.length} brand${e.products.length > 1 ? "s" : ""}`}
+                      description={
+                        e.products.slice(0, 3).map((p) => p.name).join(", ") +
+                        (e.products.length > 3 ? ` +${e.products.length - 3} more` : "")
+                      }
+                      priceLabel={lo ? "from" : undefined}
+                      price={lo ? rupees(lo.price) : undefined}
+                    />
                   </li>
                 );
               })}
@@ -203,8 +185,8 @@ export default async function Page({ params }: Props) {
       </div>
 
       {featured.length > 0 && (
-        <section className="mt-12">
-          <h2 className="text-xl font-black text-gray-900 dark:text-white mb-4">Lowest-priced brands</h2>
+        <section className="mt-14">
+          <h2 className="text-lg sm:text-xl font-black text-gray-900 dark:text-white mb-4">Lowest-priced brands</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
             {featured.map((p) => (
               <ProductCard key={p._id} product={mapApiProduct(p as unknown as Record<string, unknown>)} />
@@ -216,14 +198,14 @@ export default async function Page({ params }: Props) {
       <Faq items={faqs} />
 
       {others.length > 0 && (
-        <section className="mt-10">
-          <h2 className="text-sm font-black uppercase tracking-wider text-gray-500 mb-3">Other cancer types</h2>
+        <section className="mt-14 border-t border-gray-100 dark:border-gray-800 pt-8">
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Browse other cancer types</h2>
           <div className="flex flex-wrap gap-2">
             {others.map((o) => (
               <Link
                 key={o.slug}
                 href={conditionHref(o.slug)}
-                className="text-xs font-semibold px-3 py-1.5 rounded-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:border-emerald-500 hover:text-emerald-700 transition-colors"
+                className="inline-block px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:border-emerald-500 hover:text-emerald-700 transition-colors"
               >
                 {o.name}
               </Link>

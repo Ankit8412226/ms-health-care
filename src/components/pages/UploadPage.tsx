@@ -163,7 +163,7 @@ export default function UploadPage() {
           <div className="bg-gray-50 dark:bg-gray-900/50 p-4 rounded-2xl border border-gray-150 dark:border-gray-800 flex gap-3 text-xs text-gray-500">
             <ShieldCheck className="w-5 h-5 text-emerald-600 flex-shrink-0" />
             <div>
-              <span className="font-bold text-gray-700 dark:text-white">CDSCO Registered &amp; Secure</span>
+              <span className="font-bold text-gray-700 dark:text-white">Pharmacist Verified &amp; Secure</span>
               <p className="mt-0.5">Your prescription is encrypted. Orders are verified and packaged under supervised medical licensing guidelines.</p>
             </div>
           </div>

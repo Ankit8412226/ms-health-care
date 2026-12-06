@@ -25,14 +25,17 @@ export default async function Page() {
     const low = cheapest(g.products);
     return {
       href: saltHref(g.slug),
+      label: g.form || "Medicine",
       title: g.label,
-      subtitle: [low ? `from ${rupees(low.price)}` : "", g.form].filter(Boolean).join(" · "),
-      meta: `${g.products.length} brands`,
+      sub: `${g.products.length} brands`,
+      description: g.products.slice(0, 3).map((p) => p.name).join(", "),
+      priceLabel: low ? "from" : undefined,
+      price: low ? rupees(low.price) : undefined,
     };
   });
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
       <PageHero
         crumbs={[{ label: "Home", href: "/" }, { label: "Medicines by Salt" }]}
         eyebrow="Generic name search"

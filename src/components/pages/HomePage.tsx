@@ -192,11 +192,11 @@ function BmiCalculatorWidget() {
 const FAQ_ITEMS = [
   {
     q: "Is Onco Life India a licensed online pharmacy in India?",
-    a: "Yes. Onco Life India holds a valid CDSCO Drug License and operates under the Drugs & Cosmetics Act, 1940. All medicines are sourced directly from licensed manufacturers and distributors."
+    a: "Yes. Onco Life India operates under a drug licence issued under the Drugs & Cosmetics Act, 1940. All medicines are sourced from licensed manufacturers and distributors."
   },
   {
     q: "How do I upload my prescription to order medicines?",
-    a: "Navigate to 'Upload Rx' from the navigation bar. You can photograph or attach your doctor's prescription. Our AI OCR system reads it in seconds and extracts the medicine names automatically."
+    a: "Navigate to 'Upload Rx' from the navigation bar. You can photograph or attach your doctor's prescription. Our software reads the medicine names to speed things up, and a registered pharmacist checks every prescription before your order is dispensed."
   },
   {
     q: "How quickly will my medicines be delivered?",
@@ -440,17 +440,17 @@ export default function HomePage() {
             <div className="space-y-6 flex flex-col items-center md:items-start text-center md:text-left">
               <div className="inline-flex items-center gap-2 bg-emerald-100/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-xs sm:text-sm font-semibold px-4 py-2 rounded-full border border-emerald-200/50 dark:border-emerald-900/30 shadow-sm backdrop-blur-sm">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                India&apos;s #1 Licensed Online Pharmacy
+                Licensed Online Oncology Pharmacy
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight">
-                <span className="text-gray-900 dark:text-white">Your Health,</span>
+                <span className="text-gray-900 dark:text-white">Buy Cancer &amp; Specialty Medicines</span>
                 <br />
-                <span className="gradient-text drop-shadow-[0_1px_1px_rgba(16,185,129,0.05)]">Delivered with Care</span>
+                <span className="gradient-text drop-shadow-[0_1px_1px_rgba(16,185,129,0.05)]">Online in India</span>
               </h1>
 
               <p className="text-base sm:text-lg text-gray-650 dark:text-gray-400 max-w-lg leading-relaxed font-medium">
-                Order genuine clinical medicines, health essentials, vitamins &amp; upload medical prescriptions online — all with 100% CDSCO safety.
+                Genuine anti-cancer, transplant and critical care medicines from licensed manufacturers. Upload your prescription — our pharmacists verify every order before dispatch.
               </p>
 
               {/* Search bar */}
@@ -522,19 +522,6 @@ export default function HomePage() {
                 </Link>
               </div>
 
-              {/* Trust stats */}
-              <div className="flex items-center justify-center md:justify-start gap-8 pt-4 w-full border-t border-gray-200/50 dark:border-gray-800/40">
-                {[
-                  { num: "50L+", label: "Customers" },
-                  { num: "1M+", label: "Orders" },
-                  { num: "4.9★", label: "Rating" },
-                ].map(({ num, label }) => (
-                  <div key={label} className="flex flex-col items-center md:items-start">
-                    <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight">{num}</div>
-                    <div className="text-xs text-gray-500 dark:text-gray-400 font-semibold">{label}</div>
-                  </div>
-                ))}
-              </div>
             </div>
 
             {/* Hero image area */}
@@ -742,13 +729,13 @@ export default function HomePage() {
               </h2>
               
               <p className="text-gray-300 text-sm sm:text-base leading-relaxed font-medium">
-                At Onco Life India, our mission is to eliminate friction in chronic healthcare management. We combine high-precision pharmaceutical storage, climate-controlled cold-chain shipping, and AI-enabled prescription analysis to ensure every medicine arriving at your doorstep retains 100% clinical efficacy.
+                At Onco Life India, our mission is to eliminate friction in chronic healthcare management. We combine high-precision pharmaceutical storage, climate-controlled cold-chain shipping, and pharmacist review of every prescription, so medicines reach you in the right condition.
               </p>
               
               <div className="space-y-4 pt-2 w-full">
                 {[
                   { title: "Rigorous Sourcing Protocols", desc: "Every medicine batch is sourced directly from certified manufacturers and verified by licensed pharmacists." },
-                  { title: "AI-Powered Diagnostics OCR", desc: "Our high-precision OCR pipeline translates hand-written prescriptions into structured dosage plans within seconds." },
+                  { title: "Pharmacist-verified prescriptions", desc: "Software reads your uploaded prescription to speed up ordering; a registered pharmacist verifies every prescription before dispatch." },
                   { title: "Eco-Conscious Potency Packaging", desc: "We utilize temperature-regulated and biodegradable packaging to preserve vaccine and liquid formulation integrity." }
                 ].map((item, idx) => (
                   <div key={idx} className="flex flex-col sm:flex-row gap-3.5 items-center md:items-start text-center md:text-left group">
@@ -897,9 +884,9 @@ export default function HomePage() {
             {[
               { icon: Truck, title: "Express Delivery", desc: "Under 4 hours in metros" },
               { icon: ShieldCheck, title: "100% Genuine", desc: "Verified medicines only" },
-              { icon: CreditCard, title: "Secure Payments", desc: "PCI DSS compliant" },
+              { icon: CreditCard, title: "Secure Payments", desc: "Via Razorpay" },
               { icon: Clock, title: "24/7 Support", desc: "Always here for you" },
-              { icon: CheckCircle2, title: "Licensed Pharmacy", desc: "CDSCO approved" },
+              { icon: CheckCircle2, title: "Licensed Pharmacy", desc: "Drugs & Cosmetics Act" },
             ].map(({ icon: Icon, title, desc }) => (
               <div key={title} className="text-center p-4">
                 <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center">

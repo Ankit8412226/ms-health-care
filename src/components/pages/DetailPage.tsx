@@ -147,6 +147,9 @@ export default function DetailPage({
   };
 
   const isWished = wishlist.includes(product.id);
+  // Whole rupees with Indian grouping: MRPs like 5596.89 otherwise show
+  // floating-point noise ("Save ₹3597.8900000000003").
+  const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
   const discount = (product.regularPrice > product.price && product.regularPrice > 0)
     ? Math.round(((product.regularPrice - product.price) / product.regularPrice) * 100)
     : 0;
@@ -276,11 +279,11 @@ export default function DetailPage({
           {/* Price details */}
           <div className="space-y-1">
             <div className="flex items-baseline gap-3">
-              <span className="text-3xl font-black text-gray-900 dark:text-white">₹{product.price}</span>
+              <span className="text-3xl font-black text-gray-900 dark:text-white">{inr(product.price)}</span>
               {discount > 0 && (
                 <>
-                  <span className="text-lg text-gray-400 line-through">₹{product.regularPrice}</span>
-                  <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">Save ₹{product.regularPrice - product.price} ({discount}% off)</span>
+                  <span className="text-lg text-gray-400 line-through">{inr(product.regularPrice)}</span>
+                  <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">Save {inr(product.regularPrice - product.price)} ({discount}% off)</span>
                 </>
               )}
             </div>

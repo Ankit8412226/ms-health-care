@@ -47,7 +47,7 @@ export const metadata: Metadata = {
   },
   description:
     // Kept under ~155 characters, the length shown in search results.
-    "Buy 100% genuine anti-cancer & oncology medicines online in India. CDSCO-licensed pharmacy, cold-chain delivery & 24/7 pharmacist support.",
+    "Buy 100% genuine anti-cancer & oncology medicines online in India. Licensed pharmacy, cold-chain delivery & pharmacist support.",
   keywords: [
     "online cancer pharmacy India",
     "anti-cancer medicines online",
@@ -71,9 +71,9 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: "https://www.oncolifeindia.com",
     siteName: "Onco Life India",
-    title: "Onco Life India – India's #1 Licensed Oncology & Specialized Cancer Care Pharmacy",
+    title: "Onco Life India – Licensed Online Pharmacy for Cancer Medicines",
     description:
-      "Order genuine anti-cancer medicines with temperature-controlled cold chain delivery. CDSCO licensed, AI prescription verification & 24/7 pharmacist support.",
+      "Order genuine anti-cancer medicines with temperature-controlled cold chain delivery. Licensed pharmacy with pharmacist-verified prescriptions & 24/7 pharmacist support.",
     images: [
       {
         url: "https://www.oncolifeindia.com/image.png",
@@ -85,9 +85,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Onco Life India – India's Most Trusted Oncology Pharmacy",
+    title: "Onco Life India – Licensed Online Pharmacy for Cancer Medicines",
     description:
-      "Order 100% genuine chemotherapy & anti-cancer medicines online. Express cold chain delivery, AI prescription validation, CDSCO licensed.",
+      "Order 100% genuine chemotherapy & anti-cancer medicines online. Express cold chain delivery, pharmacist-verified prescriptions, licensed pharmacy.",
     images: [
       "https://www.oncolifeindia.com/image.png",
     ],

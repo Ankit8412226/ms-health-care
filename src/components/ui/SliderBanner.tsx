@@ -33,9 +33,9 @@ const SLIDES: Slide[] = [
   },
   {
     id: 2,
-    tagline: "Clinical AI Diagnostics",
-    title: "Upload Doctor Slip, Extract in Seconds",
-    description: "No more typing complex formulas! Our high-precision OCR technology matches your dosage limits automatically.",
+    tagline: "Easy Prescription Upload",
+    title: "Upload Your Prescription in Seconds",
+    description: "Snap or upload your doctor's prescription. Our software reads the medicine names and a registered pharmacist verifies it before dispatch.",
     buttonText: "Upload Prescription",
     pageTarget: "upload",
     image: "/image copy.png",

@@ -23,13 +23,14 @@ export default async function Page() {
     return {
       href: manufacturerHref(g.slug),
       title: g.name,
-      subtitle: off >= 10 ? `Up to ${off}% off MRP` : "Genuine medicines",
-      meta: `${g.products.length}`,
+      sub: `${g.products.length} medicines`,
+      priceLabel: off >= 10 ? "Save up to" : undefined,
+      price: off >= 10 ? `${off}% off` : undefined,
     };
   });
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
       <PageHero
         crumbs={[{ label: "Home", href: "/" }, { label: "Manufacturers" }]}
         eyebrow="Shop by brand"

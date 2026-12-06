@@ -77,7 +77,7 @@ export default function Footer() {
               />
             </button>
             <p className="text-sm text-gray-400 mb-4 leading-relaxed">
-              India&apos;s specialized oncology pharmacy delivering genuine CDSCO-certified anti-cancer and critical care medicines with secure cold-chain logistics.
+              Specialised oncology pharmacy delivering genuine anti-cancer and critical care medicines with cold-chain logistics.
             </p>
             <div className="flex items-center justify-center md:justify-start gap-2 text-sm text-gray-400 mb-2">
               <Phone className="w-4 h-4 text-emerald-400" />
@@ -187,7 +187,7 @@ export default function Footer() {
       <div className="border-t border-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500 text-center sm:text-left">
-            <span>© 2026 Onco Life India. All rights reserved. CDSCO Drug License No: DL-XXXXX-XXXX</span>
+            <span>© 2026 Onco Life India. All rights reserved.</span>
             <span>Made with <Heart className="w-3 h-3 inline text-red-400" /> in India</span>
           </div>
         </div>

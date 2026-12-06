@@ -7,6 +7,8 @@ import {
   Send, CheckCircle, FileText, Sparkles, Award, ShieldAlert, RotateCcw
 } from "lucide-react";
 
+const SHOW_ADVISORY_BOARD = false;
+
 export default function StaticPages() {
   const { activePage, setActivePage } = useApp();
 
@@ -80,7 +82,7 @@ export default function StaticPages() {
                   We are building the <span className="gradient-text font-black">Future of Oncology Pharmacy</span> in India
                 </h1>
                 <p className="text-base sm:text-lg text-gray-500 dark:text-gray-400 leading-relaxed max-w-2xl">
-                  Onco Life India is a licensed, CDSCO-compliant healthcare platform delivering certified anti-cancer medications, chemotherapy supportive drugs, and automated prescription processing directly to your home.
+                  Onco Life India is a licensed online pharmacy delivering genuine anti-cancer medicines and chemotherapy supportive drugs to your home, with every prescription verified by a pharmacist.
                 </p>
                 <div className="flex flex-wrap gap-4 justify-center lg:justify-start w-full">
                   <button
@@ -93,7 +95,7 @@ export default function StaticPages() {
                     onClick={() => setActivePage("contact")}
                     className="px-8 py-3.5 bg-white dark:bg-gray-800 text-gray-850 dark:text-white border border-gray-250 dark:border-gray-700 font-bold rounded-xl hover:bg-gray-50 dark:hover:bg-gray-900 transition-all"
                   >
-                    Contact Advisory Board
+                    Contact Us
                   </button>
                 </div>
               </div>
@@ -116,7 +118,7 @@ export default function StaticPages() {
                     <ShieldCheck className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="text-xs font-bold block text-gray-900 dark:text-white">CDSCO Certified</span>
+                    <span className="text-xs font-bold block text-gray-900 dark:text-white">Licensed Pharmacy</span>
                     <span className="text-[10px] text-gray-400 block mt-0.5">100% Drug Compliance</span>
                   </div>
                 </div>
@@ -127,7 +129,7 @@ export default function StaticPages() {
             <section className="bg-gray-50 dark:bg-gray-900/50 border border-gray-150/50 dark:border-gray-800 rounded-[2.5rem] p-8 sm:p-12 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
               {[
                 { count: "50 Lakh+", label: "Verified Patients" },
-                { count: "100% Genuine", label: "CDSCO Batch Audited" },
+                { count: "100% Genuine", label: "From licensed manufacturers" },
                 { count: "4 Hours", label: "Express Metro Delivery" },
                 { count: "20,000+", label: "Pin Codes Covered" }
               ].map((stat, i) => (
@@ -202,8 +204,8 @@ export default function StaticPages() {
                     color: "from-cyan-500/10 to-blue-500/10 text-cyan-600 dark:text-cyan-400"
                   },
                   {
-                    title: "AI-Powered Safety",
-                    desc: "Our automated OCR prescription matching verifies dosages and formats, preventing dispensing mistakes.",
+                    title: "Pharmacist-Verified",
+                    desc: "Software reads uploaded prescriptions to speed up ordering; a registered pharmacist verifies each one before dispensing.",
                     icon: Sparkles,
                     color: "from-purple-500/10 to-indigo-500/10 text-purple-600 dark:text-purple-400"
                   }
@@ -219,7 +221,9 @@ export default function StaticPages() {
               </div>
             </section>
 
-            {/* Our Team Section */}
+            {/* Advisory board hidden until real profiles (with registration
+                numbers) are available; set SHOW_ADVISORY_BOARD to show it. */}
+            {SHOW_ADVISORY_BOARD && (
             <section className="space-y-12">
               <div className="text-center max-w-3xl mx-auto space-y-3">
                 <h2 className="text-3xl font-black text-gray-900 dark:text-white">Our Clinical Advisory Board</h2>
@@ -266,15 +270,16 @@ export default function StaticPages() {
                 ))}
               </div>
             </section>
+            )}
 
             {/* Certifications and Compliance */}
             <section className="border-t border-gray-150 dark:border-gray-800 pt-16 flex flex-col items-center space-y-6">
               <h3 className="text-xs font-bold text-gray-405 uppercase tracking-widest text-center">Safety &amp; Compliance Standards</h3>
               <div className="flex flex-wrap justify-center items-center gap-6 sm:gap-12 opacity-70 grayscale dark:invert">
-                <div className="text-center font-black text-sm text-gray-500">CDSCO COMPLIANT</div>
-                <div className="text-center font-black text-sm text-gray-500">GMP CERTIFIED BATCHES</div>
-                <div className="text-center font-black text-sm text-gray-500">PCI-DSS SECURITY</div>
-                <div className="text-center font-black text-sm text-gray-500">HIPAA SECURE DATA</div>
+                <div className="text-center font-black text-sm text-gray-500">LICENSED PHARMACY</div>
+                <div className="text-center font-black text-sm text-gray-500">GENUINE MEDICINES</div>
+                <div className="text-center font-black text-sm text-gray-500">SECURE PAYMENTS (RAZORPAY)</div>
+                <div className="text-center font-black text-sm text-gray-500">PHARMACIST VERIFIED</div>
               </div>
             </section>
           </div>
@@ -435,8 +440,8 @@ export default function StaticPages() {
 
             <div className="grid md:grid-cols-2 gap-6">
               {[
-                { q: "Is Onco Life India a licensed online pharmacy in India?", a: "Yes. Onco Life India holds a valid CDSCO Drug License and operates under the Drugs & Cosmetics Act, 1940. All medicines are sourced directly from licensed manufacturers and distributors." },
-                { q: "How do I upload my medical prescription?", a: "Navigate to the 'Upload Rx' tab on the header, drag & drop your PDF or image slip, and our clinical OCR will automatically parse the matched drugs." },
+                { q: "Is Onco Life India a licensed online pharmacy in India?", a: "Yes. Onco Life India operates under a drug licence issued under the Drugs & Cosmetics Act, 1940. All medicines are sourced from licensed manufacturers and distributors." },
+                { q: "How do I upload my medical prescription?", a: "Navigate to the 'Upload Rx' tab on the header, drag & drop your PDF or image. Our software reads the medicine names, and a registered pharmacist verifies the prescription before dispatch." },
                 { q: "Do you deliver medicines across India?", a: "Yes, we ship to over 20,000 pin codes across India. For metro cities like Delhi NCR, Mumbai, and Bangalore, we offer express 4-hour delivery." },
                 { q: "Are all medicines sourced from genuine suppliers?", a: "Yes, all products on Onco Life India are sourced directly from verified licensed manufacturers and packed under supervision." },
                 { q: "What is your medicine return policy?", a: "We offer an easy 100% replacement or refund for damaged, defective, or incorrect products. Return requests must be raised within 48 hours of delivery by contacting our customer support team." },
