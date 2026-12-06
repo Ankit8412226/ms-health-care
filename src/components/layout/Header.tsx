@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useRef, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useApp, PageName } from "@/context/AppContext";
 import { Product } from "@/types";
@@ -44,11 +44,12 @@ function Highlight({ text, query }: { text: string; query: string }) {
 /** Query string for the shop's search results view: /shop?search=… */
 export const searchQueryString = (q: string) => `search=${encodeURIComponent(q.trim())}`;
 
-const NAV_LINKS = [
-  { label: "Medicines", page: "shop" as const },
-  { label: "Dosage Calc", page: "calculator" as const },
-  { label: "Upload Rx", page: "upload" as const },
-  { label: "Blog", page: "blog" as const },
+const NAV_LINKS: { label: string; href: string; page?: PageName; prefix?: string }[] = [
+  { label: "Medicines", href: "/shop", page: "shop" },
+  { label: "Brands", href: "/manufacturer", prefix: "/manufacturer" },
+  { label: "Dosage Calc", href: "/calculator", page: "calculator" },
+  { label: "Upload Rx", href: "/upload", page: "upload" },
+  { label: "Blog", href: "/blog", page: "blog" },
 ];
 
 interface SearchDropdownProps {
@@ -231,6 +232,10 @@ export function SearchDropdown({
 
 export default function Header() {
   const router = useRouter();
+  const pathname = usePathname() || "";
+  // /manufacturer pages count as "shop" for activePage; highlight Brands instead.
+  const isNavActive = (link: (typeof NAV_LINKS)[number]) =>
+    link.prefix ? pathname.startsWith(link.prefix) : !pathname.startsWith("/manufacturer") && activePage === link.page;
   const { activePage, setActivePage, cart, wishlist, user, logout, setSelectedProductId, products, categories } = useApp();
   const [dark, setDark] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -446,9 +451,9 @@ export default function Header() {
               {NAV_LINKS.map((link) => (
                 <Link
                   key={link.label}
-                  href={`/${link.page}`}
+                  href={link.href}
                   className={`px-4 py-2 rounded-xl text-sm font-semibold tracking-wide transition-all duration-200 cursor-pointer ${
-                    activePage === link.page
+                    isNavActive(link)
                       ? "bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 shadow-sm border border-emerald-100/50 dark:border-emerald-900/30"
                       : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-900 hover:text-gray-900 dark:hover:text-white"
                   }`}

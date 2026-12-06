@@ -97,9 +97,9 @@ export default function ProductCard({ product }: { product: Product }) {
         <div className="flex items-center justify-between w-full mt-4 pt-3 border-t border-gray-50 dark:border-gray-900/50">
           <div className="flex flex-col">
             {discount > 0 && (
-              <span className="text-[10px] text-gray-400 line-through leading-none mb-0.5">₹{product.regularPrice}</span>
+              <span className="text-[10px] text-gray-400 line-through leading-none mb-0.5">₹{Math.round(product.regularPrice).toLocaleString("en-IN")}</span>
             )}
-            <span className="text-base font-black text-gray-950 dark:text-white leading-none">₹{product.price}</span>
+            <span className="text-base font-black text-gray-950 dark:text-white leading-none">₹{Math.round(product.price).toLocaleString("en-IN")}</span>
           </div>
           <button
             onClick={() => addToCart(product)}

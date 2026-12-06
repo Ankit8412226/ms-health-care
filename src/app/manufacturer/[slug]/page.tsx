@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import JsonLd from "@/components/JsonLd";
-import { productHref } from "@/lib/links";
+import ProductCard from "@/components/ProductCard";
+import PageHero from "@/components/seo/PageHero";
+import HelpCard from "@/components/seo/HelpCard";
+import { mapApiProduct } from "@/lib/products";
+import { categoryHref, productHref } from "@/lib/links";
 import { SITE_URL, clip, pageMetadata } from "@/lib/seo";
 import { parseSalt, saltHref, saltLabel, saltSlug } from "@/lib/salt";
 import { getSaltGroups } from "@/lib/saltPages";
@@ -15,8 +19,6 @@ export function generateStaticParams() {
 }
 
 type Props = { params: Promise<{ slug: string }> };
-
-const rupees = (n?: number) => `₹${(n ?? 0).toLocaleString("en-IN")}`;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const m = await getManufacturer(decodeURIComponent((await params).slug));
@@ -69,85 +71,102 @@ export default async function Page({ params }: Props) {
     },
   ];
 
+  // Group by therapy area so a long list (Cipla: 115) is easy to scan.
+  const byCategory = new Map<string, { slug: string; name: string; products: typeof m.products }>();
+  for (const p of m.products) {
+    const slug = p.category || "others";
+    const entry = byCategory.get(slug) ?? { slug, name: p.categoryName || slug, products: [] };
+    entry.products.push(p);
+    byCategory.set(slug, entry);
+  }
+  const sections = [...byCategory.values()].sort((a, b) => b.products.length - a.products.length);
+
+  // This manufacturer's salts that have a price-comparison page.
+  const salts = new Map<string, string>();
+  for (const p of m.products) {
+    const slug = saltSlug(parseSalt(p.salt, p.dosage).key);
+    if (slug && saltGroups.has(slug) && !salts.has(slug)) salts.set(slug, saltLabel(p.salt, p.dosage));
+  }
+
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
       <JsonLd data={jsonLd} />
 
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-gray-500 mb-6">
-        <Link href="/" className="hover:text-emerald-600">Home</Link>
-        <span>/</span>
-        <Link href="/manufacturer" className="hover:text-emerald-600">Manufacturers</Link>
-        <span>/</span>
-        <span className="text-gray-700 dark:text-gray-300">{m.name}</span>
-      </nav>
+      <PageHero
+        crumbs={[{ label: "Home", href: "/" }, { label: "Manufacturers", href: "/manufacturer" }, { label: m.name }]}
+        eyebrow="Manufacturer"
+        title={`${m.name} Medicines Price List`}
+        intro={
+          <>
+            {m.products.length} medicines made by {m.name}, sourced from licensed distributors. Pay online or with Cash
+            on Delivery; prepaid orders above ₹1,100 ship free.
+          </>
+        }
+        stats={[
+          { label: "Medicines", value: String(m.products.length) },
+          { label: "Therapy areas", value: String(sections.length) },
+          { label: "Salts", value: String(new Set(m.products.map((p) => parseSalt(p.salt, p.dosage).key).filter(Boolean)).size) },
+          { label: "Best saving", value: off >= 10 ? `${off}% off` : "–" },
+        ]}
+      >
+        {sections.length > 1 && (
+          <nav aria-label="Therapy areas" className="mt-5 flex flex-wrap gap-2">
+            {sections.map((c) => (
+              <a
+                key={c.slug}
+                href={`#c-${c.slug}`}
+                className="text-xs font-bold px-3 py-1.5 rounded-full bg-white/80 dark:bg-gray-900/70 border border-emerald-200/60 dark:border-gray-800 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition-colors capitalize"
+              >
+                {c.name} · {c.products.length}
+              </a>
+            ))}
+          </nav>
+        )}
+      </PageHero>
 
-      <header className="mb-8">
-        <h1 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">{m.name} Medicines Price List</h1>
-        <p className="mt-3 text-sm text-gray-600 dark:text-gray-400 leading-relaxed max-w-3xl">
-          {m.products.length} medicines manufactured by {m.name}, sourced from licensed distributors
-          {off >= 10 ? ` and priced up to ${off}% below MRP` : ""}. Pay online or with Cash on Delivery; prepaid orders
-          above ₹1,100 ship free. Click a salt to compare the same medicine across all brands.
-        </p>
-      </header>
-
-      <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 dark:bg-gray-900 text-left text-xs uppercase tracking-wide text-gray-500">
-            <tr>
-              <th className="px-4 py-3 font-semibold">Medicine</th>
-              <th className="px-4 py-3 font-semibold hidden sm:table-cell">Salt</th>
-              <th className="px-4 py-3 font-semibold hidden md:table-cell">Pack</th>
-              <th className="px-4 py-3 font-semibold text-right">Price</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-            {m.products.map((p) => {
-              const label = saltLabel(p.salt, p.dosage);
-              const sSlug = saltSlug(parseSalt(p.salt, p.dosage).key);
-              const saltLink = sSlug && saltGroups.has(sSlug) ? saltHref(sSlug) : null;
-              const price = p.price ?? 0;
-              const mrp = p.regularPrice ?? 0;
-              return (
-                <tr key={p._id} className="hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20">
-                  <td className="px-4 py-3">
-                    <Link href={productHref(p)} className="font-semibold text-gray-900 dark:text-white hover:text-emerald-600">
-                      {p.name}
-                    </Link>
-                    {label && <span className="block sm:hidden text-xs text-gray-500 mt-0.5">{label}</span>}
-                  </td>
-                  <td className="px-4 py-3 hidden sm:table-cell text-gray-600 dark:text-gray-400">
-                    {saltLink ? (
-                      <Link href={saltLink} className="hover:text-emerald-600 hover:underline">{label}</Link>
-                    ) : (
-                      label || "–"
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-gray-600 dark:text-gray-400 hidden md:table-cell">
-                    {p.packSize && !/^n\/?a$/i.test(p.packSize.trim()) ? p.packSize : "–"}
-                  </td>
-                  <td className="px-4 py-3 text-right whitespace-nowrap">
-                    {price > 0 ? (
-                      <>
-                        <span className="font-bold text-emerald-700 dark:text-emerald-400">{rupees(price)}</span>
-                        {mrp > price && (
-                          <span className="block text-xs text-gray-400">
-                            <span className="line-through">{rupees(mrp)}</span>{" "}
-                            <span className="text-emerald-600">{Math.floor(((mrp - price) / mrp) * 100)}% off</span>
-                          </span>
-                        )}
-                      </>
-                    ) : (
-                      <span className="text-gray-400">On request</span>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+      <div className="space-y-12">
+        {sections.map((c) => (
+          <section key={c.slug} id={`c-${c.slug}`} className="scroll-mt-24">
+            <div className="flex items-end justify-between gap-3 mb-4">
+              <h2 className="text-lg sm:text-xl font-black text-gray-900 dark:text-white capitalize">
+                {m.name} {c.name} medicines
+                <span className="ml-2 text-sm font-semibold text-gray-400">({c.products.length})</span>
+              </h2>
+              <Link href={categoryHref(c.slug)} className="text-xs font-bold text-emerald-600 hover:underline whitespace-nowrap">
+                All {c.name} →
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+              {c.products.map((p) => (
+                <ProductCard key={p._id} product={mapApiProduct(p as unknown as Record<string, unknown>)} />
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
 
-      <p className="mt-8 text-sm">
+      {salts.size > 0 && (
+        <section className="mt-12">
+          <h2 className="text-sm font-black uppercase tracking-wider text-gray-500 mb-3">
+            Compare {m.name} medicines with other brands
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {[...salts.entries()].map(([slug, label]) => (
+              <Link
+                key={slug}
+                href={saltHref(slug)}
+                className="text-xs font-semibold px-3 py-1.5 rounded-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:border-emerald-500 hover:text-emerald-700 transition-colors"
+              >
+                {label} prices
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <HelpCard topic={`a ${m.name} medicine`} />
+
+      <p className="mt-6 text-sm">
         <Link href="/manufacturer" className="text-emerald-600 hover:underline font-semibold">Browse all manufacturers →</Link>
       </p>
     </div>

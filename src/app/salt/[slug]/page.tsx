@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ShieldCheck } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
+import PageHero from "@/components/seo/PageHero";
+import PriceList from "@/components/seo/PriceList";
+import Faq from "@/components/seo/Faq";
+import HelpCard from "@/components/seo/HelpCard";
 import { productHref } from "@/lib/links";
-import { SITE_URL, clip, pageMetadata, type ApiProduct } from "@/lib/seo";
+import { SITE_URL, clip, pageMetadata } from "@/lib/seo";
+import { manufacturerHref, manufacturerOf } from "@/lib/manufacturers";
 import { saltHref, strengthLabel } from "@/lib/salt";
 import { cheapest, getSaltGroup, type SaltGroup } from "@/lib/saltPages";
 
@@ -14,6 +20,20 @@ export function generateStaticParams() {
 }
 
 type Props = { params: Promise<{ slug: string }> };
+
+/** Units in a pack: "10 TABLETS IN A STRIP" → 10, "30 strips of 10 tablets" → 300. */
+function packUnits(pack?: string): number | null {
+  const t = (pack || "").toLowerCase();
+  const nested = t.match(/(\d+)\s*(?:strips?|boxes?|packs?)\s*(?:of|x)\s*(\d+)/);
+  if (nested) return Number(nested[1]) * Number(nested[2]);
+  const m = t.match(/(\d+(?:\.\d+)?)\s*(?:tablets?|tab|capsules?|cap|vials?|ampoules?|pfs|syringes?|sachets?|injections?|ml)\b/);
+  return m ? Number(m[1]) : null;
+}
+
+const samePack = (list: { packSize?: string }[]) => {
+  const units = list.map((p) => packUnits(p.packSize));
+  return units.length > 1 && units.every((u) => u !== null && u === units[0]);
+};
 
 const rupees = (n?: number) => `₹${(n ?? 0).toLocaleString("en-IN")}`;
 const brandCount = (g: SaltGroup) => g.products.length;
@@ -119,104 +139,121 @@ export default async function Page({ params }: Props) {
     },
   ];
 
+  const priced = (list: typeof g.products) => list.filter((p) => (p.price ?? 0) > 0);
+  // Manufacturer pages for the companies that make this salt (internal links).
+  const makers = new Map<string, { href: string; name: string }>();
+  for (const p of g.products) {
+    const m = await manufacturerOf(p);
+    if (m && !makers.has(m.slug)) makers.set(m.slug, { href: manufacturerHref(m.slug), name: m.name });
+  }
+
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
       <JsonLd data={jsonLd} />
 
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-gray-500 mb-6">
-        <Link href="/" className="hover:text-emerald-600">Home</Link>
-        <span>/</span>
-        <Link href="/salt" className="hover:text-emerald-600">Medicines by Salt</Link>
-        <span>/</span>
-        <span className="text-gray-700 dark:text-gray-300">{g.label}</span>
-      </nav>
+      <PageHero
+        crumbs={[{ label: "Home", href: "/" }, { label: "Medicines by Salt", href: "/salt" }, { label: g.label }]}
+        eyebrow="Generic price comparison"
+        badge={
+          needsRx ? (
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-teal-700 dark:text-teal-400 bg-teal-500/10 px-3 py-1 rounded-full">
+              <ShieldCheck className="w-3.5 h-3.5" /> Prescription medicine
+            </span>
+          ) : undefined
+        }
+        title={`${name} Price in India`}
+        intro={
+          <>
+            Compare {brandCount(g)} brands of {g.label}. Every brand below contains the same active ingredient
+            {g.key.includes("+") ? "s" : ""}; they differ only in manufacturer, pack size and price.
+          </>
+        }
+        stats={[
+          { label: "Brands", value: String(brandCount(g)) },
+          { label: "Lowest price", value: low ? rupees(low.price) : "–" },
+          { label: "Strengths", value: strengths.length ? String(strengths.length) : "–" },
+          { label: "Manufacturers", value: String(new Set(g.products.map((p) => p.manufacturer)).size) },
+        ]}
+      >
+        {g.strengths.length > 1 && (
+          <nav aria-label="Strengths" className="mt-5 flex flex-wrap gap-2">
+            {g.strengths.map((s) => (
+              <a
+                key={s.strength || "other"}
+                href={`#s-${(s.strength || "other").replace(/[^a-z0-9]/gi, "")}`}
+                className="text-xs font-bold px-3 py-1.5 rounded-full bg-white/80 dark:bg-gray-900/70 border border-emerald-200/60 dark:border-gray-800 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition-colors"
+              >
+                {s.strength ? strengthLabel(s.strength) : "Other"} · {s.products.length}
+              </a>
+            ))}
+          </nav>
+        )}
+      </PageHero>
 
-      <header className="mb-8">
-        <h1 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">{name} Price in India</h1>
-        <p className="mt-3 text-sm text-gray-600 dark:text-gray-400 leading-relaxed max-w-3xl">
-          Compare {brandCount(g)} brands of {g.label}
-          {strengths.length ? ` available in ${strengths.join(", ")}` : ""}.
-          {low ? ` Prices start at ${rupees(low.price)} (${low.name}).` : ""} Every brand below contains the same
-          active ingredient{g.key.includes("+") ? "s" : ""}; they differ in manufacturer, pack size and price.
-          {needsRx ? " This is a prescription medicine, dispensed after our pharmacists verify your prescription." : ""}
-        </p>
-      </header>
+      <div className="space-y-6">
+        {g.strengths.map((s) => {
+          const list = priced(s.products);
+          const lo = list[0];
+          const hi = list[list.length - 1];
+          // Only compare prices when every brand sells the same pack (e.g. all
+          // 10-tablet strips); a strip vs a 120-tablet bottle is not a saving.
+          const comparable = samePack(list);
+          const saving = comparable && lo && hi && hi.price! > lo.price! ? hi.price! - lo.price! : 0;
+          const title = s.strength ? `${g.label} ${strengthLabel(s.strength)}` : `${g.label} – other strengths`;
+          return (
+            <section
+              key={s.strength || "other"}
+              id={`s-${(s.strength || "other").replace(/[^a-z0-9]/gi, "")}`}
+              className="scroll-mt-24 rounded-3xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-950 overflow-hidden shadow-sm"
+            >
+              <div className="flex flex-wrap items-end justify-between gap-3 px-5 py-4 border-b border-gray-100 dark:border-gray-800 bg-gray-50/60 dark:bg-gray-900/40">
+                <div>
+                  <h2 className="text-lg font-black text-gray-900 dark:text-white">{title} price</h2>
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    {s.products.length} brand{s.products.length > 1 ? "s" : ""}
+                    {lo && hi && list.length > 1 ? ` · ${rupees(lo.price)} – ${rupees(hi.price)}` : ""}
+                  </p>
+                </div>
+                {saving > 0 && (
+                  <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-950/50 px-3 py-1.5 rounded-full">
+                    Save up to {rupees(saving)} by choosing the lowest-priced brand
+                  </span>
+                )}
+              </div>
+              <PriceList
+                products={s.products}
+                highlightId={comparable && list.length > 1 ? cheapest(s.products)?._id : undefined}
+              />
+            </section>
+          );
+        })}
+      </div>
 
-      {g.strengths.map((s) => {
-        const title = s.strength ? `${g.label} ${strengthLabel(s.strength)}` : `${g.label} – other strengths`;
-        const lowest = cheapest(s.products);
-        return (
-          <section key={s.strength || "other"} className="mb-10">
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-3">
-              {title} price <span className="text-sm font-medium text-gray-500">({s.products.length} brand{s.products.length > 1 ? "s" : ""})</span>
-            </h2>
-            <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800">
-              <table className="w-full text-sm">
-                <thead className="bg-gray-50 dark:bg-gray-900 text-left text-xs uppercase tracking-wide text-gray-500">
-                  <tr>
-                    <th className="px-4 py-3 font-semibold">Brand</th>
-                    <th className="px-4 py-3 font-semibold hidden sm:table-cell">Manufacturer</th>
-                    <th className="px-4 py-3 font-semibold hidden md:table-cell">Pack</th>
-                    <th className="px-4 py-3 font-semibold text-right">Price</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-                  {s.products.map((p: ApiProduct) => (
-                    <tr key={p._id} className="hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20">
-                      <td className="px-4 py-3">
-                        <Link href={productHref(p)} className="font-semibold text-gray-900 dark:text-white hover:text-emerald-600">
-                          {p.name}
-                        </Link>
-                        {lowest && p._id === lowest._id && s.products.length > 1 && (
-                          <span className="ml-2 align-middle text-[10px] font-bold uppercase bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded">
-                            Lowest price
-                          </span>
-                        )}
-                        <span className="block sm:hidden text-xs text-gray-500 mt-0.5">{p.manufacturer}</span>
-                      </td>
-                      <td className="px-4 py-3 text-gray-600 dark:text-gray-400 hidden sm:table-cell">{p.manufacturer}</td>
-                      <td className="px-4 py-3 text-gray-600 dark:text-gray-400 hidden md:table-cell">
-                        {p.packSize && !/^n\/?a$/i.test(p.packSize.trim()) ? p.packSize : "–"}
-                      </td>
-                      <td className="px-4 py-3 text-right whitespace-nowrap">
-                        {(p.price ?? 0) > 0 ? (
-                          <>
-                            <span className="font-bold text-emerald-700 dark:text-emerald-400">{rupees(p.price)}</span>
-                            {(p.regularPrice ?? 0) > (p.price ?? 0) && (
-                              <span className="block text-xs text-gray-400 line-through">{rupees(p.regularPrice)}</span>
-                            )}
-                          </>
-                        ) : (
-                          <span className="text-gray-400">On request</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        );
-      })}
+      {makers.size > 0 && (
+        <section className="mt-10">
+          <h2 className="text-sm font-black uppercase tracking-wider text-gray-500 mb-3">Manufacturers of {g.label}</h2>
+          <div className="flex flex-wrap gap-2">
+            {[...makers.values()].map((m) => (
+              <Link
+                key={m.href}
+                href={m.href}
+                className="text-xs font-semibold px-3 py-1.5 rounded-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:border-emerald-500 hover:text-emerald-700 transition-colors"
+              >
+                {m.name}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
-      <section className="mt-12 border-t border-gray-100 dark:border-gray-800 pt-8">
-        <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Frequently asked questions</h2>
-        <div className="space-y-4">
-          {faqs.map((f) => (
-            <div key={f.q}>
-              <h3 className="font-semibold text-gray-900 dark:text-white text-sm">{f.q}</h3>
-              <p className="mt-1 text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{f.a}</p>
-            </div>
-          ))}
-        </div>
-        <p className="mt-6 text-xs text-gray-500">
-          Prices are for the full pack as listed and are updated regularly. This page compares products; it is not
-          medical advice.
-        </p>
-      </section>
+      <Faq items={faqs} />
 
-      <p className="mt-8 text-sm">
-        <Link href="/salt" className="text-emerald-600 hover:underline font-semibold">Browse all medicines by salt →</Link>
+      <HelpCard topic={`a ${g.label} brand`} />
+
+      <p className="mt-6 text-xs text-gray-500 leading-relaxed">
+        Prices are for the full pack as listed and are refreshed regularly. This page compares products and is not
+        medical advice; use the strength your doctor prescribed.{" "}
+        <Link href="/salt" className="text-emerald-600 hover:underline font-semibold">Browse all salts →</Link>
       </p>
     </div>
   );
