@@ -8,6 +8,7 @@ import { manufacturerHref, manufacturerOf } from "@/lib/manufacturers";
 import JsonLd from "@/components/JsonLd";
 import { mapApiProduct } from "@/lib/products";
 import { categoryHref, productHref } from "@/lib/links";
+import { buildProductContent, describesProduct } from "@/lib/productContent";
 import { SITE_URL, clip, getProduct, getProductPage, pageMetadata, type ApiProduct } from "@/lib/seo";
 
 // Refreshed hourly (ISR). The 100 most popular products are rendered at build
@@ -79,7 +80,7 @@ function descriptionFor(p: ApiProduct, substitutes: number) {
   const subs = substitutes > 0 ? ` Compare ${substitutes} same-salt substitute${substitutes > 1 ? "s" : ""}.` : "";
   return clip(
     `Buy ${p.name}${composition ? ` (${composition})` : ""} online${priceText}. ` +
-      `✓ 100% genuine ✓ Cash on Delivery ✓ Free delivery above ₹1,100.${subs} ${p.shortDescription || ""}`
+      `✓ 100% genuine ✓ Cash on Delivery ✓ Free delivery above ₹1,100.${subs} ${describesProduct(p) ? p.shortDescription || "" : ""}`
   );
 }
 
@@ -112,6 +113,7 @@ export default async function Page({ params }: Props) {
   const saltGroup = similar.length ? await getSaltGroup(saltSlug(parseSalt(p.salt, p.dosage).key)) : null;
   const maker = await manufacturerOf(p);
 
+  const content = buildProductContent(p);
   const url = `${SITE_URL}${productHref(p)}`;
   const jsonLd = [
     {
@@ -119,7 +121,7 @@ export default async function Page({ params }: Props) {
       "@type": "Product",
       "@id": `${url}#product`,
       name: p.name,
-      description: clip(p.shortDescription || p.description, 500),
+      description: clip(content.description.join(" "), 500),
       image: [p.image, ...(p.images || []).map((i) => i.src)].filter(Boolean),
       sku: p._id,
       brand: p.brand ? { "@type": "Brand", name: p.brand } : undefined,
@@ -178,6 +180,7 @@ export default async function Page({ params }: Props) {
         similar={similar.map((r) => mapApiProduct(r as unknown as Record<string, unknown>))}
         saltPage={saltGroup ? { href: saltHref(saltGroup.slug), label: saltGroup.label, brands: saltGroup.products.length } : undefined}
         manufacturerPage={maker ? manufacturerHref(maker.slug) : undefined}
+        content={content}
       />
     </>
   );

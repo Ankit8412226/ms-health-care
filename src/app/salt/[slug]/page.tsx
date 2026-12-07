@@ -15,6 +15,7 @@ import { manufacturerHref, manufacturerOf } from "@/lib/manufacturers";
 import { saltHref, strengthLabel } from "@/lib/salt";
 import { cheapest, getSaltGroup, type SaltGroup } from "@/lib/saltPages";
 import { conditionHref, conditionsForSalt } from "@/lib/conditions";
+import { getSaltInfo, REVIEWED_BY } from "@/lib/saltInfo";
 
 // Rendered on first request, cached and refreshed hourly with live prices (ISR).
 export const revalidate = 3600;
@@ -67,8 +68,22 @@ export default async function Page({ params }: Props) {
   const strengths = strengthList(g);
   const needsRx = g.products.some((p) => p.prescriptionRequired);
 
-  // Questions answered straight from the catalogue, no medical claims.
+  const info = getSaltInfo(g.key);
+  const list = (xs: string[]) => xs.join("; ").replace(/\.;/g, ";");
+
+  // Price questions come from the catalogue; medical answers only from the
+  // salt's monograph (lib/saltInfo.ts).
   const faqs: { q: string; a: string }[] = [
+    ...(info
+      ? [
+          { q: `What is ${g.label} used for?`, a: `${info.summary} It is used for: ${list(info.uses)}.` },
+          { q: `How does ${g.label} work?`, a: info.howItWorks },
+          {
+            q: `What are the side effects of ${g.label}?`,
+            a: `Common side effects include: ${list(info.sideEffects).toLowerCase()}. Not everyone gets them; tell your doctor about any side effect that bothers you.`,
+          },
+        ]
+      : []),
     ...g.strengths
       .filter((s) => s.strength && cheapest(s.products))
       .slice(0, 4)
@@ -232,6 +247,36 @@ export default async function Page({ params }: Props) {
           );
         })}
       </div>
+
+      {info && (
+        <section className="mt-14 border-t border-gray-100 dark:border-gray-800 pt-8 max-w-4xl">
+          <h2 className="text-xl font-black text-gray-900 dark:text-white">About {g.label}</h2>
+          <p className="mt-3 text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{info.summary}</p>
+          <div className="mt-6 grid md:grid-cols-2 gap-4">
+            {[
+              { h: `Uses of ${g.label}`, items: info.uses },
+              { h: `Common side effects of ${g.label}`, items: info.sideEffects },
+            ].map((b) => (
+              <div key={b.h} className="rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-950 p-5">
+                <h3 className="font-bold text-gray-900 dark:text-white mb-2">{b.h}</h3>
+                <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-600 dark:text-gray-400">
+                  {b.items.map((x) => <li key={x}>{x}</li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <h3 className="mt-6 font-bold text-gray-900 dark:text-white">How {g.label} works</h3>
+          <p className="mt-2 text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{info.howItWorks}</p>
+          <h3 className="mt-6 font-bold text-gray-900 dark:text-white">Precautions</h3>
+          <ul className="mt-2 list-disc pl-5 space-y-1.5 text-sm text-gray-600 dark:text-gray-400">
+            {info.precautions.map((x) => <li key={x}>{x}</li>)}
+          </ul>
+          <p className="mt-4 text-xs text-gray-500">
+            General information from the medicine&apos;s prescribing information
+            {REVIEWED_BY ? `, reviewed by ${REVIEWED_BY}` : ""}. It is not a substitute for your doctor&apos;s advice.
+          </p>
+        </section>
+      )}
 
       {usedIn.length > 0 && (
         <section className="mt-14 border-t border-gray-100 dark:border-gray-800 pt-8">

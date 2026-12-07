@@ -9,6 +9,7 @@ import {
   Star, Heart, ShoppingCart, AlertCircle, ShieldCheck, MessageCircle
 } from "lucide-react";
 import SafeImage from "@/components/SafeImage";
+import type { ProductContent } from "@/lib/productContent";
 
 // The product is fetched on the server (app/product/[slug]/page.tsx) and passed in,
 // so its full content is in the initial HTML for search engines.
@@ -23,6 +24,7 @@ export default function DetailPage({
   similar = [],
   saltPage,
   manufacturerPage,
+  content,
 }: {
   initialProduct: Product;
   similar?: Product[];
@@ -30,6 +32,8 @@ export default function DetailPage({
   saltPage?: { href: string; label: string; brands: number };
   /** The manufacturer's page, e.g. /manufacturer/hetero-healthcare. */
   manufacturerPage?: string;
+  /** Description / uses / side effects, cleaned up on the server (lib/productContent). */
+  content?: ProductContent;
 }) {
   const { addToCart, wishlist, toggleWishlist, setActivePage, user } = useApp();
 
@@ -390,7 +394,7 @@ export default function DetailPage({
         <div className="flex border-b border-gray-200 dark:border-gray-700 overflow-x-auto gap-4 scrollbar-none">
           {([
               { id: "desc",     label: "Description" },
-              { id: "benefits", label: "Benefits" },
+              { id: "benefits", label: "Uses" },
               { id: "use",      label: "How to Use" },
               { id: "side",     label: "Side Effects" },
             ] as const).map((tab) => (
@@ -411,7 +415,15 @@ export default function DetailPage({
         <div className="py-6 text-sm text-gray-600 dark:text-gray-400 leading-relaxed max-w-4xl space-y-4">
           <div hidden={activeTab !== "desc"} className="space-y-4">
             <h2 className="sr-only">{product.name} – Description</h2>
-            <p>{product.description}</p>
+            {(content?.description ?? [product.description]).map((t, i) => (
+              <p key={i}>{t}</p>
+            ))}
+            {content?.howItWorks && (
+              <>
+                <h3 className="font-bold text-gray-900 dark:text-white">How {content.saltLabel || product.name} works</h3>
+                <p>{content.howItWorks}</p>
+              </>
+            )}
             <div className="bg-amber-50 dark:bg-amber-950/30 p-4 rounded-xl border border-amber-200 dark:border-amber-900/50 flex gap-3 text-amber-800 dark:text-amber-300">
               <AlertCircle className="w-5 h-5 flex-shrink-0" />
               <p className="text-xs">
@@ -420,20 +432,49 @@ export default function DetailPage({
             </div>
           </div>
           <div hidden={activeTab !== "benefits"}>
-            <h2 className="sr-only">Benefits of {product.name}</h2>
-            <p>{product.benefits}</p>
+            <h2 className="font-bold text-gray-900 dark:text-white mb-2">Uses of {product.name}</h2>
+            {content ? (
+              content.uses.length > 0 ? (
+                <ul className="list-disc pl-5 space-y-1.5">
+                  {content.uses.map((u) => <li key={u}>{u}</li>)}
+                </ul>
+              ) : (
+                <p>Your doctor will explain what this medicine has been prescribed for. Ask our pharmacist on WhatsApp if you have questions.</p>
+              )
+            ) : (
+              <p>{product.benefits}</p>
+            )}
+            {content && content.uses.length > 0 && (
+              <p className="mt-3 text-xs text-gray-500">Your doctor decides whether this medicine is right for you.</p>
+            )}
           </div>
           <div hidden={activeTab !== "use"}>
-            <h2 className="sr-only">How to use {product.name}</h2>
-            <p>{product.howToUse}</p>
+            <h2 className="font-bold text-gray-900 dark:text-white mb-2">How to use {product.name}</h2>
+            <p>{content?.howToUse ?? product.howToUse}</p>
+            {content && content.precautions.length > 0 && (
+              <>
+                <h3 className="font-bold text-gray-900 dark:text-white mt-5 mb-2">Precautions</h3>
+                <ul className="list-disc pl-5 space-y-1.5">
+                  {content.precautions.map((s) => <li key={s}>{s}</li>)}
+                </ul>
+              </>
+            )}
           </div>
           <div hidden={activeTab !== "side"}>
-            <h2 className="sr-only">Side effects of {product.name}</h2>
-            <ul className="list-disc pl-5 space-y-2 text-red-600 dark:text-red-400">
-              {product.sideEffects.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ul>
+            <h2 className="font-bold text-gray-900 dark:text-white mb-2">Side effects of {product.name}</h2>
+            {(content?.sideEffects ?? product.sideEffects).length > 0 && (
+              <>
+                <p className="mb-2">Common side effects include:</p>
+                <ul className="list-disc pl-5 space-y-1.5">
+                  {(content?.sideEffects ?? product.sideEffects).map((s) => <li key={s}>{s}</li>)}
+                </ul>
+              </>
+            )}
+            {content?.sideEffectsNote && <p>{content.sideEffectsNote}</p>}
+            <p className="mt-3">
+              Not everyone gets these side effects. Tell your doctor about any side effect that bothers you or does not go away,
+              and seek medical help at once for severe reactions.
+            </p>
           </div>
         </div>
       </div>

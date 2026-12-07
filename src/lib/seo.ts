@@ -17,6 +17,10 @@ export type ApiProduct = {
   slug?: string;
   shortDescription?: string;
   description?: string;
+  benefits?: string;
+  howToUse?: string;
+  sideEffects?: string[];
+  storage?: string;
   price?: number;
   regularPrice?: number;
   category?: string;
