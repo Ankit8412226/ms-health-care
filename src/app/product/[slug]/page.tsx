@@ -134,6 +134,9 @@ export default async function Page({ params }: Props) {
         priceCurrency: "INR",
         price: p.price,
         itemCondition: "https://schema.org/NewCondition",
+        // The catalogue has no stock field: every listed product with a price
+        // can be ordered (stock is confirmed by the pharmacist before dispatch).
+        availability: (p.price ?? 0) > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
         seller: { "@id": `${SITE_URL}/#organization` },
         // Prepaid delivery as charged by the backend (orderController DELIVERY):
         // free at ₹1,100+, else ₹49. COD carries a separate ₹99 fee.
