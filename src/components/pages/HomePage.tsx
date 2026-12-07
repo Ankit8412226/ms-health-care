@@ -208,11 +208,11 @@ const FAQ_ITEMS = [
   },
   {
     q: "Can I return medicines if they are damaged or wrong?",
-    a: "Yes, we offer a 100% replacement or full refund policy for damaged, expired, or incorrectly delivered medicines. Contact our 24/7 support team with your order ID and a photo for instant resolution."
+    a: "Yes, we offer a 100% replacement or full refund policy for damaged, expired, or incorrectly delivered medicines. Contact us on WhatsApp or call within 48 hours of delivery with your order ID and a photo of the item."
   },
   {
     q: "Are all products listed on Onco Life India 100% genuine?",
-    a: "Absolutely. Every product batch is verified by our licensed pharmacists and traced to its certified manufacturer. We maintain a strict cold chain to ensure drug potency integrity."
+    a: "Yes. We source medicines only from licensed manufacturers and distributors, and a registered pharmacist checks every prescription order before dispatch."
   },
 ];
 
@@ -794,18 +794,18 @@ export default function HomePage() {
               </div>
               
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight tracking-tight">
-                Pioneering Safe &amp; Trusted Clinical Supply Chains
+                A Trusted Pharmacy for Cancer Medicines
               </h2>
               
               <p className="text-gray-300 text-sm sm:text-base leading-relaxed font-medium">
-                At Onco Life India, our mission is to eliminate friction in chronic healthcare management. We combine high-precision pharmaceutical storage, climate-controlled cold-chain shipping, and pharmacist review of every prescription, so medicines reach you in the right condition.
+                Onco Life India supplies cancer and critical-care medicines across India. We source from licensed manufacturers and distributors, a registered pharmacist checks every prescription, and medicines are packed to protect them in transit.
               </p>
               
               <div className="space-y-4 pt-2 w-full">
                 {[
-                  { title: "Rigorous Sourcing Protocols", desc: "Every medicine batch is sourced directly from certified manufacturers and verified by licensed pharmacists." },
-                  { title: "Pharmacist-verified prescriptions", desc: "Software reads your uploaded prescription to speed up ordering; a registered pharmacist verifies every prescription before dispatch." },
-                  { title: "Eco-Conscious Potency Packaging", desc: "We utilize temperature-regulated and biodegradable packaging to preserve vaccine and liquid formulation integrity." }
+                  { title: "Genuine medicines from licensed suppliers", desc: "We buy only from licensed manufacturers and distributors." },
+                  { title: "Pharmacist-verified prescriptions", desc: "Upload your prescription; a registered pharmacist checks it before your order is dispatched." },
+                  { title: "Safe packaging and delivery", desc: "Medicines are packed to protect them in transit and shipped with a tracking link." }
                 ].map((item, idx) => (
                   <div key={idx} className="flex flex-col sm:flex-row gap-3.5 items-center md:items-start text-center md:text-left group">
                     <div className="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-400/35 flex items-center justify-center text-emerald-300 text-xs font-bold sm:mt-0.5 flex-shrink-0 group-hover:scale-105 duration-200">
@@ -869,12 +869,12 @@ export default function HomePage() {
           <div className="grid lg:grid-cols-12 gap-12 items-center">
             {/* Left intro text */}
             <div className="lg:col-span-5 space-y-6 flex flex-col items-center lg:items-start text-center lg:text-left">
-              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest block">Interactive Health</span>
+              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest block">Free Tools</span>
               <h2 className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white leading-tight">
-                Evaluate Your Wellness Instantly
+                Health Calculators
               </h2>
               <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">
-                Use our automated health metric calculators to screen key variables like BMI. Knowledge is the first step toward preventive healthcare.
+                Quick calculators for BMI and daily water intake. They give general information only and do not replace medical advice.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 w-full">
                 <div className="p-4 bg-white dark:bg-gray-900 rounded-2xl border border-gray-150 dark:border-gray-800 flex-1 flex flex-col items-center text-center sm:items-start sm:text-left">

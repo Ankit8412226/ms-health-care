@@ -44,9 +44,9 @@ const SLIDES: Slide[] = [
   },
   {
     id: 5,
-    tagline: "Express Refills",
-    title: "Urgent Medicines? 4-Hour Superfast Delivery",
-    description: "Enjoy climate-controlled express logistics in Delhi NCR, Mumbai, Bangalore, and Hyderabad for premium potency.",
+    tagline: "Pan-India Delivery",
+    title: "Cancer Medicines Delivered Across India",
+    description: "Track your order from dispatch to delivery. Free delivery on prepaid orders above ₹1,100; Cash on Delivery available.",
     buttonText: "Browse Store",
     pageTarget: "shop",
     image: "/banner-3.jpg",

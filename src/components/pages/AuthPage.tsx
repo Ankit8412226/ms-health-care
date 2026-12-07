@@ -83,7 +83,7 @@ export default function AuthPage() {
           {authMode === "signup" && (
             <>
               <h2 className="text-xl font-bold text-gray-850 dark:text-white">Create Account</h2>
-              <p className="text-xs text-gray-400">Join over 50 Lakh+ users getting authentic oncology clinical care</p>
+              <p className="text-xs text-gray-400">Create an account to order medicines and track your orders</p>
             </>
           )}
           {authMode === "forgot" && (

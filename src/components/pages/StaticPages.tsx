@@ -59,7 +59,7 @@ export default function StaticPages() {
           <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5 text-emerald-200" />
           <div>
             <div className="font-bold text-sm">Message Sent Successfully!</div>
-            <div className="text-xs text-emerald-100 mt-0.5">Our healthcare care desk will contact you within 24 hours. Keep healthy!</div>
+            <div className="text-xs text-emerald-100 mt-0.5">Our team will get back to you shortly.</div>
           </div>
         </div>
       )}
@@ -119,7 +119,7 @@ export default function StaticPages() {
                   </div>
                   <div>
                     <span className="text-xs font-bold block text-gray-900 dark:text-white">Licensed Pharmacy</span>
-                    <span className="text-[10px] text-gray-400 block mt-0.5">100% Drug Compliance</span>
+                    <span className="text-[10px] text-gray-400 block mt-0.5">Drugs &amp; Cosmetics Act, 1940</span>
                   </div>
                 </div>
               </div>
@@ -128,9 +128,9 @@ export default function StaticPages() {
             {/* Stats Grid */}
             <section className="bg-gray-50 dark:bg-gray-900/50 border border-gray-150/50 dark:border-gray-800 rounded-[2.5rem] p-8 sm:p-12 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
               {[
-                { count: "50 Lakh+", label: "Verified Patients" },
-                { count: "100% Genuine", label: "From licensed manufacturers" },
-                { count: "4 Hours", label: "Express Metro Delivery" },
+                { count: "1,400+", label: "Medicines listed" },
+                { count: "100% Genuine", label: "From licensed suppliers" },
+                { count: "COD", label: "Cash on Delivery" },
                 { count: "Pan-India", label: "Delivery with tracking" }
               ].map((stat, i) => (
                 <div key={i} className="space-y-1">
@@ -160,8 +160,8 @@ export default function StaticPages() {
                     <Award className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="text-xs font-bold block text-gray-900 dark:text-white">Cold Chain Logistics</span>
-                    <span className="text-[10px] text-gray-400 block mt-0.5">Molecule Potency Guard</span>
+                    <span className="text-xs font-bold block text-gray-900 dark:text-white">Careful Packaging</span>
+                    <span className="text-[10px] text-gray-400 block mt-0.5">Packed for safe transit</span>
                   </div>
                 </div>
               </div>
@@ -169,14 +169,14 @@ export default function StaticPages() {
               {/* Text Column */}
               <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
                 <h2 className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white">
-                  Combating Fake Drugs and Inefficiencies
+                  Why We Started Onco Life India
                 </h2>
                 <div className="text-sm sm:text-base text-gray-505 dark:text-gray-400 space-y-4 leading-relaxed">
                   <p>
-                    Onco Life India was founded with a clear directive: to address the critical gap in genuine oncology and specialized cancer care medications in India. In an environment where patient safety is occasionally compromised by fragmented supply chains, we guarantee anti-cancer drug authenticity.
+                    Onco Life India was started to make genuine cancer and specialty medicines easier to find and afford in India. Many patients and families struggle to compare brands and prices, or to find a reliable source for expensive medicines.
                   </p>
                   <p>
-                    Every anti-cancer medicine we ship undergoes double-pharmacist verification. By sourcing directly from registered pharmaceutical manufacturers and maintaining a temperature-controlled cold chain network, we ensure chemotherapy drugs, targeted therapies, and support medications maintain maximum potency.
+                    We source medicines from licensed manufacturers and distributors. A registered pharmacist checks every prescription before dispatch, and medicines are packed to protect them in transit.
                   </p>
                 </div>
               </div>
@@ -185,27 +185,27 @@ export default function StaticPages() {
             {/* Core Pillars */}
             <section className="space-y-12">
               <div className="text-center max-w-3xl mx-auto space-y-3">
-                <h2 className="text-3xl font-black text-gray-900 dark:text-white">Our Core Operating Standards</h2>
-                <p className="text-sm text-gray-500 dark:text-gray-400">We align our systems with international clinical safety norms.</p>
+                <h2 className="text-3xl font-black text-gray-900 dark:text-white">How We Handle Every Order</h2>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Three things we check on every order.</p>
               </div>
 
               <div className="grid sm:grid-cols-3 gap-8">
                 {[
                   {
-                    title: "Clinical Sourcing Only",
-                    desc: "We completely bypass brokers and buy directly from manufacturer batches, eliminating any counterfeit risks.",
+                    title: "Licensed Sourcing",
+                    desc: "We buy only from licensed manufacturers and distributors.",
                     icon: ShieldCheck,
                     color: "from-emerald-500/10 to-teal-500/10 text-emerald-600 dark:text-emerald-400"
                   },
                   {
-                    title: "Cold Chain Verified",
-                    desc: "Specially insulated and temperature-controlled logistics maintain drug molecules in perfect condition during shipping.",
+                    title: "Careful Packaging",
+                    desc: "Medicines are packed to protect them in transit and shipped with a tracking link.",
                     icon: Award,
                     color: "from-cyan-500/10 to-emerald-500/10 text-cyan-600 dark:text-cyan-400"
                   },
                   {
                     title: "Pharmacist-Verified",
-                    desc: "Software reads uploaded prescriptions to speed up ordering; a registered pharmacist verifies each one before dispensing.",
+                    desc: "A registered pharmacist checks each prescription before the medicine is dispatched.",
                     icon: Sparkles,
                     color: "from-emerald-500/10 to-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                   }
@@ -441,11 +441,11 @@ export default function StaticPages() {
             <div className="grid md:grid-cols-2 gap-6">
               {[
                 { q: "Is Onco Life India a licensed online pharmacy in India?", a: "Yes. Onco Life India operates under a drug licence issued under the Drugs & Cosmetics Act, 1940. All medicines are sourced from licensed manufacturers and distributors." },
-                { q: "How do I upload my medical prescription?", a: "Navigate to the 'Upload Rx' tab on the header, drag & drop your PDF or image. Our software reads the medicine names, and a registered pharmacist verifies the prescription before dispatch." },
+                { q: "How do I upload my medical prescription?", a: "Navigate to the 'Upload Rx' tab on the header, drag & drop your PDF or image. A registered pharmacist verifies the prescription before dispatch." },
                 { q: "Do you deliver medicines across India?", a: "Yes. Orders are shipped across India through our courier partners. Delivery time depends on your pin code; you get a tracking link as soon as your order is dispatched. Delivery is free on prepaid orders above ₹1,100." },
-                { q: "Are all medicines sourced from genuine suppliers?", a: "Yes, all products on Onco Life India are sourced directly from verified licensed manufacturers and packed under supervision." },
+                { q: "Are all medicines sourced from genuine suppliers?", a: "Yes. All products on Onco Life India are sourced from licensed manufacturers and distributors." },
                 { q: "What is your medicine return policy?", a: "We offer an easy 100% replacement or refund for damaged, defective, or incorrect products. Return requests must be raised within 48 hours of delivery by contacting our customer support team." },
-                { q: "How does the 4-hour express delivery work?", a: "For emergency medications, orders placed before 6 PM in Delhi NCR, Mumbai, and Bangalore qualify for express 4-hour temperature-controlled deliveries." }
+                { q: "Is Cash on Delivery available?", a: "Yes. Cash on Delivery is available across India (a ₹99 COD fee applies). Prepaid orders above ₹1,100 get free delivery." }
               ].map((faq, i) => (
                 <div key={i} className="p-5 bg-gray-50 dark:bg-gray-850 rounded-2xl border border-gray-150/50 dark:border-gray-800 space-y-2">
                   <span className="font-bold text-gray-850 dark:text-white block text-sm leading-snug">{faq.q}</span>

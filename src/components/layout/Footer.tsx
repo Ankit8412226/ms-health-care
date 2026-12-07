@@ -42,7 +42,7 @@ export default function Footer() {
               { icon: Truck, title: "Free Delivery", desc: "On orders above ₹1100" },
               { icon: Shield, title: "100% Genuine", desc: "Licensed pharmacy" },
               { icon: CreditCard, title: "Secure Payment", desc: "SSL encrypted" },
-              { icon: Clock, title: "24/7 Support", desc: "Round the clock help" },
+              { icon: Clock, title: "Pharmacist Support", desc: "WhatsApp & call" },
             ].map(({ icon: Icon, title, desc }) => (
               <div
                 key={title}
