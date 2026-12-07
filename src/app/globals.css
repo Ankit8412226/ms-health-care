@@ -55,8 +55,49 @@
   --color-gray-850: #182232;
   --color-gray-905: #0a0f18;
 
-  --color-emerald-250: #a7f3d0;
-  --color-emerald-650: #047857;
+  /* Brand greens, matched to the logo (#008750 = emerald-600). Teal and cyan
+     are remapped to deeper greens so existing gradients stay on-brand. */
+  --color-emerald-50: #effaf4;
+  --color-emerald-100: #d8f3e3;
+  --color-emerald-200: #b2e6c9;
+  --color-emerald-250: #9fdfbc;
+  --color-emerald-300: #7dd3a6;
+  --color-emerald-400: #3fb97d;
+  --color-emerald-500: #12a064;
+  --color-emerald-600: #008750;
+  --color-emerald-650: #007a48;
+  --color-emerald-700: #006d41;
+  --color-emerald-800: #055735;
+  --color-emerald-900: #06472c;
+  --color-emerald-950: #022818;
+
+  --color-teal-50: #eef8f2;
+  --color-teal-100: #d5efe0;
+  --color-teal-200: #a9dec1;
+  --color-teal-300: #74c79c;
+  --color-teal-400: #3aa874;
+  --color-teal-500: #158a58;
+  --color-teal-600: #00754a;
+  --color-teal-700: #005f3d;
+  --color-teal-800: #064c32;
+  --color-teal-900: #073e2a;
+  --color-teal-950: #032217;
+
+  --color-cyan-50: #eef8f2;
+  --color-cyan-100: #d5efe0;
+  --color-cyan-200: #a9dec1;
+  --color-cyan-300: #74c79c;
+  --color-cyan-400: #3aa874;
+  --color-cyan-450: #279866;
+  --color-cyan-500: #158a58;
+  --color-cyan-600: #00754a;
+  --color-cyan-700: #005f3d;
+  --color-cyan-800: #064c32;
+  --color-cyan-850: #05452e;
+  --color-cyan-900: #073e2a;
+  --color-cyan-950: #032217;
+
+  --font-heading: var(--font-montserrat);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -301,4 +342,8 @@
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
+}
+/* Headings use the logo's geometric typeface. */
+h1, h2, h3 {
+  font-family: var(--font-heading), var(--font-geist-sans), sans-serif;
 }

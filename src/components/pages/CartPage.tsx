@@ -61,7 +61,7 @@ export default function CartPage() {
           {/* Cart items list */}
           <div className="lg:col-span-8 space-y-4">
             {requiresRx && (
-              <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 p-4 rounded-2xl flex gap-3 text-blue-800 dark:text-blue-300">
+              <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 p-4 rounded-2xl flex gap-3 text-emerald-800 dark:text-emerald-300">
                 <ShieldCheck className="w-5 h-5 flex-shrink-0" />
                 <div className="text-xs">
                   <span className="font-bold">Prescription Required:</span> Some items in your cart require a valid prescription. You can upload it during the checkout step.

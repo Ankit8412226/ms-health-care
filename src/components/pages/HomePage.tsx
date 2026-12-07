@@ -57,9 +57,9 @@ function BmiCalculatorWidget() {
     };
     if (b < 30) return { 
       label: "Overweight", 
-      color: "text-orange-500 dark:text-orange-400", 
-      bg: "bg-orange-500/5 dark:bg-orange-500/10 border-orange-500/20 dark:border-orange-500/30",
-      barColor: "bg-orange-500",
+      color: "text-amber-500 dark:text-amber-400", 
+      bg: "bg-amber-500/5 dark:bg-amber-500/10 border-amber-500/20 dark:border-amber-500/30",
+      barColor: "bg-amber-500",
       advice: "Adopting regular cardio schedules and managing calorie density can help optimize weight."
     };
     return { 
@@ -174,7 +174,7 @@ function BmiCalculatorWidget() {
         {[
           { label: "Under", range: "< 18.5", color: "bg-amber-400" },
           { label: "Normal", range: "18.5–24.9", color: "bg-emerald-500" },
-          { label: "Over", range: "25–29.9", color: "bg-orange-400" },
+          { label: "Over", range: "25–29.9", color: "bg-amber-400" },
           { label: "Obese", range: "≥ 30", color: "bg-red-500" },
         ].map((s) => (
           <div key={s.label} className="space-y-1 group">
@@ -530,9 +530,9 @@ export default function HomePage() {
                     </div>
                   </div>
                 </div>
-                <div className="absolute -right-4 bottom-1/4 backdrop-blur-xl bg-white/90 dark:bg-gray-900/90 border border-blue-500/10 dark:border-blue-900/30 rounded-2xl p-3.5 shadow-2xl animate-float cursor-default" style={{ animationDelay: "2s" }}>
+                <div className="absolute -right-4 bottom-1/4 backdrop-blur-xl bg-white/90 dark:bg-gray-900/90 border border-emerald-500/10 dark:border-emerald-900/30 rounded-2xl p-3.5 shadow-2xl animate-float cursor-default" style={{ animationDelay: "2s" }}>
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shadow shadow-blue-500/20">
+                    <div className="w-9 h-9 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center shadow shadow-emerald-500/20">
                       <ShieldCheck className="w-4 h-4 text-white" />
                     </div>
                     <div>

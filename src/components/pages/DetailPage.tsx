@@ -212,7 +212,7 @@ export default function DetailPage({
               }}
             />
             {product.prescriptionRequired && (
-              <span className="absolute top-4 left-4 bg-blue-600 text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1 shadow-lg">
+              <span className="absolute top-4 left-4 bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1 shadow-lg">
                 <ShieldCheck className="w-3.5 h-3.5" /> Prescription Required (Rx)
               </span>
             )}

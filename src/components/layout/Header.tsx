@@ -195,7 +195,7 @@ export function SearchDropdown({
                           <span className="text-[10px] text-gray-400 line-through">₹{p.regularPrice}</span>
                         )}
                         {p.prescriptionRequired && (
-                          <span className="text-[9px] font-bold bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 px-1.5 py-0.5 rounded">Rx</span>
+                          <span className="text-[9px] font-bold bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 px-1.5 py-0.5 rounded">Rx</span>
                         )}
                       </div>
                     </div>

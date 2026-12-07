@@ -109,9 +109,9 @@ function TrackingModal({ orderId, onClose }: TrackingModalProps) {
 
           {/* Courier info */}
           {(order?.awbCode || trackData?.awbCode) && (
-            <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/30 rounded-2xl p-4 flex items-start gap-3">
-              <div className="w-9 h-9 bg-blue-100 dark:bg-blue-900/40 rounded-xl flex items-center justify-center shrink-0">
-                <MapPinned className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            <div className="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/30 rounded-2xl p-4 flex items-start gap-3">
+              <div className="w-9 h-9 bg-emerald-100 dark:bg-emerald-900/40 rounded-xl flex items-center justify-center shrink-0">
+                <MapPinned className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               </div>
               <div className="space-y-1 min-w-0">
                 <p className="text-xs font-bold text-gray-800 dark:text-white">
@@ -121,7 +121,7 @@ function TrackingModal({ orderId, onClose }: TrackingModalProps) {
                   AWB: <span className="text-gray-700 dark:text-gray-200">{order?.awbCode || trackData?.awbCode}</span>
                 </p>
                 {liveStatus && (
-                  <p className="text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+                  <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
                     📦 {liveStatus}
                   </p>
                 )}
@@ -310,7 +310,7 @@ export default function DashboardPage() {
                           <span className="text-xs text-gray-400">Order ID: <strong className="text-gray-700 dark:text-white">{order.id}</strong></span>
                           <p className="text-[10px] text-gray-400 mt-0.5">Placed on: {order.date}</p>
                           {order.courierName && (
-                            <p className="text-[10px] text-blue-500 mt-0.5">🚚 {order.courierName} • AWB: {order.awbCode}</p>
+                            <p className="text-[10px] text-emerald-500 mt-0.5">🚚 {order.courierName} • AWB: {order.awbCode}</p>
                           )}
                         </div>
                         <span className={`flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full ${statusColor}`}>

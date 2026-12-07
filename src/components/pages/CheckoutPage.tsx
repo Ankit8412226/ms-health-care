@@ -265,11 +265,11 @@ export default function CheckoutPage() {
         <div className="lg:col-span-8 space-y-6">
           {/* Prescription Upload / Select */}
           {requiresRx && (
-            <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/50 p-6 rounded-3xl space-y-4">
-              <div className="flex items-center gap-2 text-blue-800 dark:text-blue-300 font-bold">
+            <div className="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/50 p-6 rounded-3xl space-y-4">
+              <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-bold">
                 <FileText className="w-5 h-5" /> Medical Prescription Required (Rx)
               </div>
-              <p className="text-xs text-blue-700 dark:text-blue-400">
+              <p className="text-xs text-emerald-700 dark:text-emerald-400">
                 At least one drug in your checkout requires a verified clinical prescription slip. Please select a previously uploaded slip or upload a new one to complete order dispatch verification. You may also place the order now and upload it later from your dashboard.
               </p>
               <div className="grid sm:grid-cols-2 gap-3">
@@ -278,7 +278,7 @@ export default function CheckoutPage() {
                     key={rx.id}
                     onClick={() => setSelectedRxUrl(rx.url)}
                     className={`p-4 rounded-2xl text-left border transition-all ${selectedRxUrl === rx.url
-                        ? "border-blue-500 bg-white dark:bg-gray-800 shadow-md ring-2 ring-blue-500/20"
+                        ? "border-emerald-500 bg-white dark:bg-gray-800 shadow-md ring-2 ring-emerald-500/20"
                         : "border-gray-200 dark:border-gray-700 bg-white/50 hover:bg-white dark:bg-gray-900/30"
                       }`}
                   >
@@ -301,8 +301,8 @@ export default function CheckoutPage() {
                 <label
                   className={`p-4 rounded-2xl border-2 border-dashed text-center transition-colors flex flex-col items-center justify-center gap-1.5 ${
                     rxUploading
-                      ? "border-blue-400 text-blue-500 cursor-wait"
-                      : "border-gray-300 dark:border-gray-700 hover:border-blue-500 hover:text-blue-500 cursor-pointer"
+                      ? "border-emerald-400 text-emerald-500 cursor-wait"
+                      : "border-gray-300 dark:border-gray-700 hover:border-emerald-500 hover:text-emerald-500 cursor-pointer"
                   }`}
                 >
                   <input
@@ -314,7 +314,7 @@ export default function CheckoutPage() {
                   />
                   {rxUploading ? (
                     <>
-                      <Loader2 className="w-5 h-5 animate-spin text-blue-500" />
+                      <Loader2 className="w-5 h-5 animate-spin text-emerald-500" />
                       <span className="text-xs font-bold">Uploading… {rxProgress}%</span>
                     </>
                   ) : (

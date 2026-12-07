@@ -201,13 +201,13 @@ export default function StaticPages() {
                     title: "Cold Chain Verified",
                     desc: "Specially insulated and temperature-controlled logistics maintain drug molecules in perfect condition during shipping.",
                     icon: Award,
-                    color: "from-cyan-500/10 to-blue-500/10 text-cyan-600 dark:text-cyan-400"
+                    color: "from-cyan-500/10 to-emerald-500/10 text-cyan-600 dark:text-cyan-400"
                   },
                   {
                     title: "Pharmacist-Verified",
                     desc: "Software reads uploaded prescriptions to speed up ordering; a registered pharmacist verifies each one before dispensing.",
                     icon: Sparkles,
-                    color: "from-purple-500/10 to-indigo-500/10 text-purple-600 dark:text-purple-400"
+                    color: "from-emerald-500/10 to-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                   }
                 ].map((item, idx) => (
                   <div key={idx} className="p-8 bg-white dark:bg-gray-900 rounded-3xl border border-gray-150 dark:border-gray-800 shadow-lg space-y-4 hover:-translate-y-1 transition-all">

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Montserrat } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/context/AppContext";
 import ConditionalConsumerLayout from "@/components/layout/ConditionalConsumerLayout";
@@ -38,6 +38,8 @@ const organizationJsonLd = {
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// Headings: geometric sans matching the logo wordmark.
+const montserrat = Montserrat({ variable: "--font-montserrat", subsets: ["latin"], weight: ["600", "700", "800", "900"], display: "swap" });
 
 export const metadata: Metadata = {
   title: {
@@ -112,7 +114,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const categories = await getAllCategories();
   return (
-    <html lang="en-IN" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en-IN" className={`${geistSans.variable} ${geistMono.variable} ${montserrat.variable}`}>
       <body>
         <JsonLd data={organizationJsonLd} />
         <AppProvider initialCategories={categories}>

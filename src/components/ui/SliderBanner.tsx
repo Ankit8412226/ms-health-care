@@ -39,7 +39,7 @@ const SLIDES: Slide[] = [
     buttonText: "Upload Prescription",
     pageTarget: "upload",
     image: "/banner-2.jpg",
-    gradient: "from-blue-600/90 to-indigo-800/90 dark:from-blue-950/95 dark:to-indigo-950/95",
+    gradient: "from-emerald-600/90 to-emerald-800/90 dark:from-emerald-950/95 dark:to-emerald-950/95",
     icon: ShieldCheck,
   },
   {
@@ -50,7 +50,7 @@ const SLIDES: Slide[] = [
     buttonText: "Browse Store",
     pageTarget: "shop",
     image: "/banner-3.jpg",
-    gradient: "from-pink-600/90 to-rose-800/90 dark:from-pink-950/95 dark:to-rose-950/95",
+    gradient: "from-emerald-600/90 to-rose-800/90 dark:from-emerald-950/95 dark:to-rose-950/95",
     icon: Truck,
   },
   {
@@ -61,7 +61,7 @@ const SLIDES: Slide[] = [
     buttonText: "Subscribe & Save",
     pageTarget: "shop",
     image: "/banner-4.jpg",
-    gradient: "from-amber-600/90 to-orange-850/90 dark:from-amber-950/95 dark:to-orange-950/95",
+    gradient: "from-amber-600/90 to-amber-850/90 dark:from-amber-950/95 dark:to-amber-950/95",
     icon: Calendar,
     code: "REFILL2",
   },
