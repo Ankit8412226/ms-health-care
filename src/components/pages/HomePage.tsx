@@ -208,7 +208,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Can I return medicines if they are damaged or wrong?",
-    a: "Yes, we offer a 100% replacement or full refund policy for damaged, expired, or incorrectly delivered medicines. Contact us on WhatsApp or call within 48 hours of delivery with your order ID and a photo of the item."
+    a: "Yes, we offer a 100% replacement or full refund policy for damaged, expired, or incorrectly delivered medicines. Contact us 24/7 on WhatsApp or call within 48 hours of delivery with your order ID and a photo of the item."
   },
   {
     q: "Are all products listed on Onco Life India 100% genuine?",
@@ -848,7 +848,7 @@ export default function HomePage() {
               { icon: Truck, title: "Pan-India Delivery", desc: "Free above ₹1,100 (prepaid)" },
               { icon: ShieldCheck, title: "100% Genuine", desc: "Verified medicines only" },
               { icon: CreditCard, title: "Secure Payments", desc: "Via Razorpay" },
-              { icon: Clock, title: "Pharmacist Support", desc: "WhatsApp & call" },
+              { icon: Clock, title: "24/7 Support", desc: "WhatsApp & call" },
               { icon: CheckCircle2, title: "Licensed Pharmacy", desc: "Drugs & Cosmetics Act" },
             ].map(({ icon: Icon, title, desc }) => (
               <div key={title} className="text-center p-4">

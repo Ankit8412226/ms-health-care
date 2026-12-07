@@ -75,7 +75,7 @@ export const metadata: Metadata = {
     siteName: "Onco Life India",
     title: "Onco Life India – Licensed Online Pharmacy for Cancer Medicines",
     description:
-      "Order genuine cancer medicines online. Licensed pharmacy with pharmacist-verified prescriptions, Cash on Delivery and free delivery above ₹1,100.",
+      "Order genuine cancer medicines online. Licensed pharmacy with pharmacist-verified prescriptions, Cash on Delivery, free delivery above ₹1,100 and 24/7 support.",
     images: [
       {
         url: "https://www.oncolifeindia.com/og-image.jpg",
