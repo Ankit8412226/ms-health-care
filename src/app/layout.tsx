@@ -14,7 +14,7 @@ const organizationJsonLd = {
   legalName: "Onco Life India Pvt. Ltd.",
   url: SITE_URL,
   logo: `${SITE_URL}/logo-light.png`,
-  image: `${SITE_URL}/image.png`,
+  image: `${SITE_URL}/og-image.jpg`,
   telephone: "+91-95402-94099",
   email: "support@oncolifeindia.com",
   address: {
@@ -76,7 +76,7 @@ export const metadata: Metadata = {
       "Order genuine anti-cancer medicines with temperature-controlled cold chain delivery. Licensed pharmacy with pharmacist-verified prescriptions & 24/7 pharmacist support.",
     images: [
       {
-        url: "https://www.oncolifeindia.com/image.png",
+        url: "https://www.oncolifeindia.com/og-image.jpg",
         width: 1200,
         height: 630,
         alt: "Onco Life India – Trusted Oncology Care Delivered",
@@ -89,7 +89,7 @@ export const metadata: Metadata = {
     description:
       "Order 100% genuine chemotherapy & anti-cancer medicines online. Express cold chain delivery, pharmacist-verified prescriptions, licensed pharmacy.",
     images: [
-      "https://www.oncolifeindia.com/image.png",
+      "https://www.oncolifeindia.com/og-image.jpg",
     ],
     creator: "@oncolifeindia",
   },

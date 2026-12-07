@@ -10,6 +10,15 @@ const User = require('./models/User');
 const Product = require('./models/Product');
 const Review = require('./models/Review');
 
+// Disabled: this script runs Review.deleteMany({}) (wiping real customer
+// reviews) and inserts sample reviews under made-up names. Publishing those as
+// customer reviews is misleading and against Google's review policies. Kept
+// only for local demo databases.
+if (process.env.ALLOW_SAMPLE_REVIEWS !== 'yes-local-demo-only') {
+  console.error('seedReviews.js is disabled (it deletes real reviews and adds fake ones).');
+  process.exit(1);
+}
+
 const indianReviewers = [
   { name: "Amit Sharma", email: "amit.sharma@gmail.com", phone: "+91 98765 43201" },
   { name: "Rajesh Patel", email: "rajesh.patel@gmail.com", phone: "+91 98765 43202" },

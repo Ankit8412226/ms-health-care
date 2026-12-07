@@ -16,4 +16,14 @@ export const productAlt = (p: { name?: string; salt?: string }) => {
     : p.name || "Medicine";
 };
 
+/** Business WhatsApp number (also used in the header, footer and help cards). */
+export const WHATSAPP_NUMBER = "919540294099";
+export const whatsappHref = (text: string) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+
+/** Pre-filled WhatsApp message asking about a specific product. */
+export const productEnquiryHref = (p: { name: string; slug?: string; id?: string }) =>
+  whatsappHref(
+    `Hello Onco Life India, I want to know the price and availability of ${p.name}.\nhttps://www.oncolifeindia.com${productHref(p)}`
+  );
+
 export const categoryHref = (slug: string) => `/category/${encodeURIComponent(slug)}`;

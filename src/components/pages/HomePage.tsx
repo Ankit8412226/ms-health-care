@@ -204,7 +204,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "How quickly will my medicines be delivered?",
-    a: "We offer express delivery within 4 hours in Delhi NCR, Mumbai, Bangalore, and Hyderabad for qualifying orders. Standard delivery is next-day across 20,000+ pin codes in India."
+    a: "Orders are shipped across India through our courier partners. Delivery time depends on your pin code; you get a tracking link as soon as your order is dispatched. Delivery is free on prepaid orders above ₹1,100."
   },
   {
     q: "Can I return medicines if they are damaged or wrong?",
@@ -509,7 +509,7 @@ export default function HomePage() {
                 <div className="absolute inset-4 bg-gradient-to-br from-emerald-300/30 to-cyan-300/30 dark:from-emerald-500/10 dark:to-cyan-500/10 rounded-[2.5rem] -rotate-3 scale-95" />
                 <div className="absolute inset-8 rounded-[2rem] overflow-hidden shadow-2xl border border-white/50 dark:border-gray-800/40">
                   <Image
-                    src="/image copy 3.png"
+                    src="/banner-4.jpg"
                     alt="Family with medical cross and healthcare icons – medicines for the whole family"
                     fill
                     sizes="(min-width: 768px) 384px, 16px"
@@ -526,7 +526,7 @@ export default function HomePage() {
                     </div>
                     <div>
                       <div className="text-xs font-bold text-gray-900 dark:text-white">Free Delivery</div>
-                      <div className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">Under 4 hours</div>
+                      <div className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">Above ₹1,100 (prepaid)</div>
                     </div>
                   </div>
                 </div>
@@ -545,6 +545,28 @@ export default function HomePage() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* ===== TRUST STRIP ===== */}
+      <section aria-label="Why order from us" className="max-w-7xl mx-auto px-4 sm:px-6 -mt-6 md:-mt-10 mb-8 relative z-10">
+        <ul className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 bg-white dark:bg-gray-950 border border-gray-100 dark:border-gray-800 rounded-2xl p-3 sm:p-4 shadow-xl shadow-emerald-500/5">
+          {[
+            { icon: ShieldCheck, title: "Genuine medicines", desc: "From licensed manufacturers" },
+            { icon: CreditCard, title: "Cash on Delivery", desc: "Or pay online securely" },
+            { icon: Truck, title: "Free delivery", desc: "On prepaid orders above ₹1,100" },
+            { icon: CheckCircle2, title: "Pharmacist verified", desc: "Every prescription checked" },
+          ].map(({ icon: Icon, title, desc }) => (
+            <li key={title} className="flex items-center gap-3 p-2">
+              <span className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 flex items-center justify-center flex-shrink-0">
+                <Icon className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-bold text-gray-900 dark:text-white leading-tight">{title}</span>
+                <span className="block text-[11px] text-gray-500 leading-snug">{desc}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* Dynamic Health & Offer Slider Banner */}
@@ -644,6 +666,37 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ===== HOW IT WORKS ===== */}
+      <section className="py-16 bg-white dark:bg-gray-950">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="text-center mb-10">
+            <h2 className="text-3xl font-black text-gray-900 dark:text-white">How It Works</h2>
+            <p className="text-gray-500 mt-2 font-medium">Order your medicines in three simple steps</p>
+          </div>
+          <ol className="grid md:grid-cols-3 gap-4 sm:gap-6">
+            {[
+              { icon: Search, title: "Search or upload prescription", desc: "Find your medicine by brand or salt name, or upload your doctor's prescription." },
+              { icon: ShieldCheck, title: "Pharmacist verifies", desc: "A registered pharmacist checks your prescription before the order is dispensed." },
+              { icon: Truck, title: "Delivered to your door", desc: "Securely packed and shipped across India. Pay online or with Cash on Delivery." },
+            ].map(({ icon: Icon, title, desc }, i) => (
+              <li key={title} className="relative p-6 rounded-2xl bg-gray-50 dark:bg-gray-900/60 border border-gray-100 dark:border-gray-800">
+                <span className="absolute top-5 right-5 text-4xl font-black text-emerald-500/15">{i + 1}</span>
+                <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/20">
+                  <Icon className="w-6 h-6" />
+                </span>
+                <h3 className="mt-4 text-base font-bold text-gray-900 dark:text-white">{title}</h3>
+                <p className="mt-1.5 text-sm text-gray-500 leading-relaxed">{desc}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="flex flex-wrap justify-center gap-3 mt-8">
+            <Link href="/upload" className="inline-flex items-center gap-2 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md shadow-emerald-600/20 transition-colors">
+              <Upload className="w-4 h-4" /> Upload Prescription
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* ===== FEATURED PRODUCTS ===== */}
       <section className="py-16 bg-gray-50 dark:bg-gray-900/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -710,7 +763,7 @@ export default function HomePage() {
                 {/* Main Image */}
                 <div className="absolute inset-2 rounded-[2rem] overflow-hidden shadow-2xl border border-white/10">
                   <Image
-                    src="/image copy 4.png"
+                    src="/banner-5.jpg"
                     alt="Doctor using a tablet for online pharmacy and prescription services"
                     fill
                     sizes="(min-width: 768px) 512px, 100vw"
@@ -771,6 +824,45 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ===== HOME ACCORDION FAQ ===== */}
+      <section className="py-20 bg-gray-50 dark:bg-gray-900/50 border-t border-gray-100 dark:border-gray-900">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6">
+          <div className="text-center mb-12">
+            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest block mb-2">Help Center</span>
+            <h2 className="text-3xl font-black text-gray-900 dark:text-white">Common Questions Answered</h2>
+          </div>
+
+          <HomeFaqWidget />
+        </div>
+      </section>
+
+      {/* ===== WHY CHOOSE US ===== */}
+      <section className="py-16 bg-white dark:bg-gray-950">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="text-center mb-10">
+            <h2 className="text-3xl font-black text-gray-900 dark:text-white">Why Choose Onco Life India?</h2>
+            <p className="text-gray-500 mt-2">Specialty pharmacy for cancer and critical care medicines</p>
+          </div>
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-6">
+            {[
+              { icon: Truck, title: "Pan-India Delivery", desc: "Free above ₹1,100 (prepaid)" },
+              { icon: ShieldCheck, title: "100% Genuine", desc: "Verified medicines only" },
+              { icon: CreditCard, title: "Secure Payments", desc: "Via Razorpay" },
+              { icon: Clock, title: "Pharmacist Support", desc: "WhatsApp & call" },
+              { icon: CheckCircle2, title: "Licensed Pharmacy", desc: "Drugs & Cosmetics Act" },
+            ].map(({ icon: Icon, title, desc }) => (
+              <div key={title} className="text-center p-4">
+                <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center">
+                  <Icon className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
+                </div>
+                <h3 className="text-sm font-bold text-gray-800 dark:text-white mb-1">{title}</h3>
+                <p className="text-xs text-gray-500">{desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ===== HEALTH UTILITY TOOLS ===== */}
       <section className="py-20 bg-gray-50 dark:bg-gray-900/50 border-y border-gray-150 dark:border-gray-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -809,109 +901,6 @@ export default function HomePage() {
             <div className="lg:col-span-7">
               <BmiCalculatorWidget />
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ===== HEALTH & WELLNESS BLOG ===== */}
-      <section className="py-20 bg-white dark:bg-gray-950">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-col md:flex-row items-center md:items-end justify-between text-center md:text-left mb-12 gap-4 w-full">
-            <div>
-              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest block mb-2">Health Library</span>
-              <h2 className="text-3xl font-black text-gray-900 dark:text-white">Wellness &amp; Health Insights</h2>
-            </div>
-            <button onClick={() => setActivePage("blog")} className="hidden sm:flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold hover:gap-2 transition-all text-sm">
-              Explore Health Library <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              {
-                title: "Understanding Type 2 Diabetes Management",
-                category: "Diabetes",
-                readTime: "5 min read",
-                image: "/image.png",
-                desc: "Discover daily meal habits, lifestyle tracking, and the role of metformin in keeping blood glucose balanced."
-              },
-              {
-                title: "Statins & Heart Health: Myths vs Facts",
-                category: "Cardio",
-                readTime: "7 min read",
-                image: "/image copy.png",
-                desc: "Learn how Atorvastatin protects arterial pathways, regulates bad LDL cholesterol, and facts surrounding cardiovascular protection."
-              },
-              {
-                title: "The Ultimate Guide to Daily Vitamin Supplements",
-                category: "Vitamins",
-                readTime: "4 min read",
-                image: "/image copy 2.png",
-                desc: "Are you taking enough Vitamin D3 and B12? Learn how daily multivitamins replenish trace minerals and support immunity."
-              }
-            ].map((post, idx) => (
-              <div key={idx} className="group flex flex-col bg-gray-50 dark:bg-gray-900 rounded-3xl border border-gray-150/50 dark:border-gray-800 overflow-hidden shadow-sm hover:shadow-xl transition-all hover:-translate-y-1">
-                <div className="relative aspect-video overflow-hidden">
-                  <Image src={post.image} alt={post.title} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover group-hover:scale-105 transition-transform duration-500" />
-                  <span className="absolute top-4 left-4 bg-emerald-600 text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                    {post.category}
-                  </span>
-                </div>
-                <div className="p-6 flex-1 flex flex-col justify-between items-center text-center md:items-start md:text-left space-y-4">
-                  <div className="space-y-2">
-                    <span className="text-[10px] text-gray-400 font-bold block text-center md:text-left">{post.readTime}</span>
-                    <h3 className="text-base font-bold text-gray-850 dark:text-white leading-snug group-hover:text-emerald-600 transition-colors">
-                      {post.title}
-                    </h3>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed line-clamp-3 text-center md:text-left">
-                      {post.desc}
-                    </p>
-                  </div>
-                  <button onClick={() => setActivePage("blog", `id=${idx}`)} className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center justify-center md:justify-start gap-1.5 hover:gap-2 transition-all">
-                    Read Article <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ===== HOME ACCORDION FAQ ===== */}
-      <section className="py-20 bg-gray-50 dark:bg-gray-900/50 border-t border-gray-100 dark:border-gray-900">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6">
-          <div className="text-center mb-12">
-            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest block mb-2">Help Center</span>
-            <h2 className="text-3xl font-black text-gray-900 dark:text-white">Common Questions Answered</h2>
-          </div>
-
-          <HomeFaqWidget />
-        </div>
-      </section>
-
-      {/* ===== WHY CHOOSE US ===== */}
-      <section className="py-16 bg-white dark:bg-gray-950">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="text-center mb-10">
-            <h2 className="text-3xl font-black text-gray-900 dark:text-white">Why Choose Onco Life India?</h2>
-            <p className="text-gray-500 mt-2">Trusted by 50 lakh+ customers across India</p>
-          </div>
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-6">
-            {[
-              { icon: Truck, title: "Express Delivery", desc: "Under 4 hours in metros" },
-              { icon: ShieldCheck, title: "100% Genuine", desc: "Verified medicines only" },
-              { icon: CreditCard, title: "Secure Payments", desc: "Via Razorpay" },
-              { icon: Clock, title: "24/7 Support", desc: "Always here for you" },
-              { icon: CheckCircle2, title: "Licensed Pharmacy", desc: "Drugs & Cosmetics Act" },
-            ].map(({ icon: Icon, title, desc }) => (
-              <div key={title} className="text-center p-4">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center">
-                  <Icon className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
-                </div>
-                <h3 className="text-sm font-bold text-gray-800 dark:text-white mb-1">{title}</h3>
-                <p className="text-xs text-gray-500">{desc}</p>
-              </div>
-            ))}
           </div>
         </div>
       </section>

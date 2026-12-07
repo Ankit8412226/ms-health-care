@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { parseSalt, rankBySalt } from "@/lib/salt";
 import { useApp } from "@/context/AppContext";
 import { Product } from "@/types";
-import { Check, ShoppingBag, ArrowRight, X, Sparkles, Star, Plus } from "lucide-react";
+import { Check, ShoppingBag, ArrowRight, X, Sparkles, Plus } from "lucide-react";
 import SafeImage from "@/components/SafeImage";
 
 export default function AddedToCartModal() {
@@ -155,7 +155,7 @@ export default function AddedToCartModal() {
                           <SafeImage src={p.image} alt={p.name} fill className="object-cover group-hover:scale-105 transition-transform duration-300" />
                           {discount > 0 && (
                             <span className="absolute top-1 right-1 bg-red-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md">
-                              -{discount}%
+                              {discount}% OFF
                             </span>
                           )}
                         </div>
@@ -168,10 +168,6 @@ export default function AddedToCartModal() {
                           <h4 className="text-xs font-bold text-gray-800 dark:text-gray-200 line-clamp-1">
                             {p.name}
                           </h4>
-                          <div className="flex items-center gap-1 text-[9px] text-gray-400">
-                            <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
-                            <span className="font-bold text-gray-600 dark:text-gray-300">{p.rating}</span>
-                          </div>
                         </div>
                       </div>
 

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { categoryHref } from "@/lib/links";
 import { Heart, Mail, Phone, MapPin, Shield, Truck, Clock, CreditCard } from "lucide-react";
@@ -8,6 +9,7 @@ import Image from "next/image";
 
 export default function Footer() {
   const { setActivePage, subscribeNewsletter, categories } = useApp();
+  const onProductPage = (usePathname() || "").startsWith("/product/");
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
@@ -197,7 +199,7 @@ export default function Footer() {
         href="https://wa.me/919540294099?text=Hello%20Onco%20Life%20India%2C%20I%20have%20a%20query%20about%20medicines."
         target="_blank"
         rel="noopener noreferrer"
-        className="fixed bottom-20 md:bottom-6 right-6 z-[9999] bg-[#25D366] hover:bg-[#22c35e] text-white p-3.5 md:px-5 md:py-3 rounded-full shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer"
+        className={`${onProductPage ? "hidden md:flex" : "flex"} fixed bottom-20 md:bottom-6 right-6 z-[9999] bg-[#25D366] hover:bg-[#22c35e] text-white p-3.5 md:px-5 md:py-3 rounded-full shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 items-center justify-center gap-2 cursor-pointer`}
         aria-label="Chat on WhatsApp"
       >
         <svg viewBox="0 0 24 24" className="w-7 h-7 md:w-5 md:h-5 fill-current" xmlns="http://www.w3.org/2000/svg">

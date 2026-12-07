@@ -104,7 +104,7 @@ export default function StaticPages() {
               <div className="lg:col-span-5 relative">
                 <div className="relative w-full aspect-[4/3] sm:aspect-square rounded-[2rem] overflow-hidden shadow-2xl border border-gray-150 dark:border-gray-800">
                   <Image
-                    src="/image copy 4.png"
+                    src="/banner-5.jpg"
                     alt="Doctor using a tablet for online pharmacy and prescription services"
                     fill
                     sizes="(min-width: 1024px) 40vw, 100vw"
@@ -131,7 +131,7 @@ export default function StaticPages() {
                 { count: "50 Lakh+", label: "Verified Patients" },
                 { count: "100% Genuine", label: "From licensed manufacturers" },
                 { count: "4 Hours", label: "Express Metro Delivery" },
-                { count: "20,000+", label: "Pin Codes Covered" }
+                { count: "Pan-India", label: "Delivery with tracking" }
               ].map((stat, i) => (
                 <div key={i} className="space-y-1">
                   <div className="text-3xl sm:text-4xl font-black text-emerald-600 dark:text-emerald-450">{stat.count}</div>
@@ -146,7 +146,7 @@ export default function StaticPages() {
               <div className="lg:col-span-5 relative order-last lg:order-first">
                 <div className="relative w-full aspect-[4/3] sm:aspect-square rounded-[2rem] overflow-hidden shadow-2xl border border-gray-150 dark:border-gray-800">
                   <Image
-                    src="/image copy 5.png"
+                    src="/banner-6.jpg"
                     alt="Basket of medicines in front of pharmacy shelves"
                     fill
                     sizes="(min-width: 1024px) 40vw, 100vw"
@@ -442,7 +442,7 @@ export default function StaticPages() {
               {[
                 { q: "Is Onco Life India a licensed online pharmacy in India?", a: "Yes. Onco Life India operates under a drug licence issued under the Drugs & Cosmetics Act, 1940. All medicines are sourced from licensed manufacturers and distributors." },
                 { q: "How do I upload my medical prescription?", a: "Navigate to the 'Upload Rx' tab on the header, drag & drop your PDF or image. Our software reads the medicine names, and a registered pharmacist verifies the prescription before dispatch." },
-                { q: "Do you deliver medicines across India?", a: "Yes, we ship to over 20,000 pin codes across India. For metro cities like Delhi NCR, Mumbai, and Bangalore, we offer express 4-hour delivery." },
+                { q: "Do you deliver medicines across India?", a: "Yes. Orders are shipped across India through our courier partners. Delivery time depends on your pin code; you get a tracking link as soon as your order is dispatched. Delivery is free on prepaid orders above ₹1,100." },
                 { q: "Are all medicines sourced from genuine suppliers?", a: "Yes, all products on Onco Life India are sourced directly from verified licensed manufacturers and packed under supervision." },
                 { q: "What is your medicine return policy?", a: "We offer an easy 100% replacement or refund for damaged, defective, or incorrect products. Return requests must be raised within 48 hours of delivery by contacting our customer support team." },
                 { q: "How does the 4-hour express delivery work?", a: "For emergency medications, orders placed before 6 PM in Delhi NCR, Mumbai, and Bangalore qualify for express 4-hour temperature-controlled deliveries." }

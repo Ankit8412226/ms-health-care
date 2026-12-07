@@ -31,7 +31,7 @@ const ARTICLES: Article[] = [
     title: "Understanding Type 2 Diabetes Management",
     category: "Diabetes",
     readTime: "5 min read",
-    image: "/image.png",
+    image: "/banner-1.jpg",
     date: "May 28, 2026",
     author: "Dr. Sneha Sharma, MD",
     tags: ["Diabetes", "Metformin", "Wellness", "Insulin"],
@@ -51,7 +51,7 @@ If you have type 2 diabetes, your cells don't respond to insulin as well as they
     title: "Statins & Heart Health: Myths vs Facts",
     category: "Cardio",
     readTime: "7 min read",
-    image: "/image copy.png",
+    image: "/banner-2.jpg",
     date: "June 02, 2026",
     author: "Dr. Ramesh Mehta",
     tags: ["Cardio", "Statins", "Atorvastatin", "Cholesterol"],
@@ -73,7 +73,7 @@ Statins, such as Atorvastatin (Lipivas), are HMG-CoA reductase inhibitors. They 
     title: "The Ultimate Guide to Daily Vitamin Supplements",
     category: "Vitamins",
     readTime: "4 min read",
-    image: "/image copy 2.png",
+    image: "/banner-3.jpg",
     date: "April 15, 2026",
     author: "Dr. Sneha Sharma, MD",
     tags: ["Vitamins", "Supplements", "Immunity", "Vitamin D3"],
@@ -92,7 +92,7 @@ While whole food sources are always primary, high-quality clinical supplements (
     title: "Anxiety and Gut Health: The Gut-Brain Connection",
     category: "Mental Health",
     readTime: "6 min read",
-    image: "/image copy 3.png",
+    image: "/banner-4.jpg",
     date: "May 10, 2026",
     author: "Dr. Sneha Sharma, MD",
     tags: ["Gut Health", "Anxiety", "Probiotics", "Mental Health"],
@@ -111,7 +111,7 @@ This pathway operates via direct vagus nerve connections, neurotransmitter signa
     title: "Immuno-Oncology: A New Frontier in Cancer Care",
     category: "Oncology",
     readTime: "8 min read",
-    image: "/image copy 4.png",
+    image: "/banner-5.jpg",
     date: "June 05, 2026",
     author: "Dr. Ramesh Mehta",
     tags: ["Oncology", "Immunotherapy", "Cancer Care", "Chemotherapy"],
@@ -284,7 +284,7 @@ export default function BlogPage() {
           <div className="lg:col-span-5 relative">
             <div className="relative w-full aspect-[16/10] sm:aspect-square rounded-[2rem] overflow-hidden shadow-2xl border border-white/10 bg-emerald-950">
               <SafeImage
-                src={featuredArticle.image || "/image copy 4.png"}
+                src={featuredArticle.image || "/banner-5.jpg"}
                 alt={featuredArticle.title}
                 fill
                 className="object-cover"

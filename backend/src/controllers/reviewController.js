@@ -7,22 +7,34 @@ const ApiError = require('../utils/ApiError');
 const { getPagination, paginatedResponse } = require('../utils/pagination');
 
 /**
- * Recompute a product's rating and review count from the reviews collection.
+ * Reviews that come from a customer who actually received the product: the
+ * reviewer has a Delivered order containing it. This excludes the sample
+ * reviews inserted by seedReviews.js, which have no orders behind them.
+ */
+const verifiedReviewFilter = async (productId) => {
+  const buyers = await Order.distinct('user', { status: 'Delivered', 'items.product': productId });
+  return { product: new mongoose.Types.ObjectId(String(productId)), user: { $in: buyers } };
+};
+
+/** Average rating and count of verified reviews for a product. */
+const verifiedStats = async (productId) => {
+  const [stats] = await Review.aggregate([
+    { $match: await verifiedReviewFilter(productId) },
+    { $group: { _id: '$product', avg: { $avg: '$rating' }, count: { $sum: 1 } } },
+  ]);
+  return { rating: stats ? Math.round(stats.avg * 10) / 10 : 0, count: stats ? stats.count : 0 };
+};
+
+/**
+ * Recompute a product's rating and review count from verified reviews.
  *
  * Done with an aggregation rather than by loading every review into memory —
  * this codebase already has products with several hundred reviews, and the
  * previous implementation fetched them all just to average one field.
  */
 const recalculateProductRating = async (productId) => {
-  const [stats] = await Review.aggregate([
-    { $match: { product: new mongoose.Types.ObjectId(String(productId)) } },
-    { $group: { _id: '$product', avg: { $avg: '$rating' }, count: { $sum: 1 } } },
-  ]);
-
-  await Product.findByIdAndUpdate(productId, {
-    rating: stats ? Math.round(stats.avg * 10) / 10 : 0,
-    reviewCount: stats ? stats.count : 0,
-  });
+  const stats = await verifiedStats(productId);
+  await Product.findByIdAndUpdate(productId, { rating: stats.rating, reviewCount: stats.count });
 };
 
 /**
@@ -86,16 +98,19 @@ const createReview = asyncHandler(async (req, res) => {
  */
 const getProductReviews = asyncHandler(async (req, res) => {
   const { page, limit, skip } = getPagination(req, { defaultLimit: 10 });
-  const filter = { product: req.params.productId };
+  if (!mongoose.isValidObjectId(req.params.productId)) throw ApiError.notFound('Product not found');
+  // Only verified-purchase reviews are public (see verifiedReviewFilter).
+  const filter = await verifiedReviewFilter(req.params.productId);
 
   // This collection holds 5,000+ reviews and the endpoint returned every
   // review for a product in one unbounded response.
-  const [data, total] = await Promise.all([
+  const [data, total, stats] = await Promise.all([
     Review.find(filter).sort({ createdAt: -1, _id: 1 }).skip(skip).limit(limit).lean(),
     Review.countDocuments(filter),
+    verifiedStats(req.params.productId),
   ]);
 
-  return res.status(200).json(paginatedResponse({ data, total, page, limit }));
+  return res.status(200).json({ ...paginatedResponse({ data, total, page, limit }), stats });
 });
 
 /**

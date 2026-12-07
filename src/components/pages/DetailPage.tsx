@@ -1,12 +1,12 @@
 "use client";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { useApp } from "@/context/AppContext";
-import { categoryHref, productAlt } from "@/lib/links";
+import { categoryHref, productAlt, productEnquiryHref } from "@/lib/links";
 import { Product } from "@/types";
 import ProductCard from "@/components/ProductCard";
 import {
-  Star, Heart, ShoppingCart, AlertCircle, ShieldCheck
+  Star, Heart, ShoppingCart, AlertCircle, ShieldCheck, MessageCircle
 } from "lucide-react";
 import SafeImage from "@/components/SafeImage";
 
@@ -35,13 +35,28 @@ export default function DetailPage({
 
   const [activeTab, setActiveTab] = useState<"desc" | "benefits" | "use" | "side">("desc");
   const [quantity, setQuantity] = useState(1);
+
+  // Mobile sticky buy bar: shown once the main action area scrolls out of view.
+  const actionRef = useRef<HTMLDivElement>(null);
+  const [showStickyBar, setShowStickyBar] = useState(false);
+  useEffect(() => {
+    const el = actionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => setShowStickyBar(!entry.isIntersecting && entry.boundingClientRect.top < 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const [isZoomed, setIsZoomed] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [product, setProduct] = useState<Product>(initialProduct);
+  const [product] = useState<Product>(initialProduct);
+  const enquiryHref = productEnquiryHref(product);
   const [selectedImage, setSelectedImage] = useState<string>(initialProduct.image);
 
   // Product Reviews States
   const [reviewsList, setReviewsList] = useState<any[]>([]);
+  // Verified-purchase rating from the reviews API (the stored product rating
+  // includes seeded sample reviews, so it is not shown).
+  const [reviewStats, setReviewStats] = useState<{ rating: number; count: number }>({ rating: 0, count: 0 });
   const [isEligible, setIsEligible] = useState(false);
   const [loadingReviews, setLoadingReviews] = useState(true);
   const [submittingReview, setSubmittingReview] = useState(false);
@@ -64,6 +79,7 @@ export default function DetailPage({
         const json = await res.json();
         if (json.success && json.data) {
           setReviewsList(json.data);
+          setReviewStats(json.stats ?? { rating: 0, count: 0 });
         }
       }
     } catch (err) {
@@ -126,16 +142,6 @@ export default function DetailPage({
         setFormRating(5);
         setIsEligible(false);
         fetchReviews();
-        
-        if (product) {
-          const updatedCount = product.reviewCount + 1;
-          const updatedRating = Math.round((((product.rating * product.reviewCount) + formRating) / updatedCount) * 10) / 10;
-          setProduct({
-            ...product,
-            rating: updatedRating,
-            reviewCount: updatedCount
-          });
-        }
       } else {
         setReviewError(json.message || "Failed to submit review.");
       }
@@ -267,14 +273,18 @@ export default function DetailPage({
             )}
           </div>
 
-          {/* Rating */}
-          <div className="flex items-center gap-4 py-2 border-y border-gray-100 dark:border-gray-800">
-            <div className="flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950 px-2.5 py-1 rounded-lg">
-              <Star className="w-4 h-4 fill-emerald-500 text-emerald-500" />
-              <span className="text-sm font-bold text-emerald-700 dark:text-emerald-300">{product.rating}</span>
+          {/* Rating: verified purchases only, hidden until there is one */}
+          {reviewStats.count > 0 && (
+            <div className="flex items-center gap-4 py-2 border-y border-gray-100 dark:border-gray-800">
+              <div className="flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950 px-2.5 py-1 rounded-lg">
+                <Star className="w-4 h-4 fill-emerald-500 text-emerald-500" />
+                <span className="text-sm font-bold text-emerald-700 dark:text-emerald-300">{reviewStats.rating}</span>
+              </div>
+              <span className="text-xs text-gray-500">
+                {reviewStats.count} verified rating{reviewStats.count > 1 ? "s" : ""} &amp; review{reviewStats.count > 1 ? "s" : ""}
+              </span>
             </div>
-            <span className="text-xs text-gray-500">{product.reviewCount} Verified Ratings &amp; Reviews</span>
-          </div>
+          )}
 
           {/* Price details */}
           <div className="space-y-1">
@@ -291,7 +301,7 @@ export default function DetailPage({
           </div>
 
           {/* Action Area */}
-          <div className="flex flex-wrap items-center gap-4 bg-gray-50 dark:bg-gray-900/50 p-4 rounded-2xl border border-gray-100 dark:border-gray-800">
+          <div ref={actionRef} className="flex flex-wrap items-center gap-4 bg-gray-50 dark:bg-gray-900/50 p-4 rounded-2xl border border-gray-100 dark:border-gray-800">
             <div className="flex items-center border border-gray-200 dark:border-gray-700 rounded-xl bg-white dark:bg-gray-800 overflow-hidden">
               <button
                 onClick={() => setQuantity(Math.max(1, quantity - 1))}
@@ -329,6 +339,23 @@ export default function DetailPage({
               <Heart className={`w-5 h-5 ${isWished ? "fill-red-500 text-red-500" : ""}`} />
             </button>
           </div>
+
+          {/* Ask a pharmacist: high-value medicines are often bought after a quick chat */}
+          <a
+            href={enquiryHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-3 p-4 rounded-2xl border border-[#25D366]/40 bg-[#25D366]/5 hover:bg-[#25D366]/10 transition-colors"
+          >
+            <span className="w-10 h-10 rounded-xl bg-[#25D366] text-white flex items-center justify-center flex-shrink-0">
+              <MessageCircle className="w-5 h-5" />
+            </span>
+            <span className="flex-1 min-w-0">
+              <span className="block text-sm font-bold text-gray-900 dark:text-white">Ask a pharmacist on WhatsApp</span>
+              <span className="block text-xs text-gray-500">Price, availability, substitutes or prescription help</span>
+            </span>
+            <span className="text-xs font-bold text-[#128C7E] dark:text-[#25D366] whitespace-nowrap">Chat now →</span>
+          </a>
 
           {/* Quick Specifications list */}
           <div className="grid grid-cols-2 gap-4 text-xs">
@@ -547,6 +574,36 @@ export default function DetailPage({
             {`Compare all ${saltPage.brands} ${saltPage.label} brands & prices →`}
           </Link>
         )}
+      </div>
+
+      {/* Mobile sticky buy bar (sits above the bottom navigation) */}
+      <div className="h-20 md:hidden" aria-hidden="true" />
+      <div
+        className={`md:hidden fixed left-0 right-0 bottom-16 z-30 px-3 pb-2 transition-all duration-300 ${
+          showStickyBar ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0 pointer-events-none"
+        }`}
+      >
+        <div className="flex items-center gap-2 p-2.5 rounded-2xl bg-white/95 dark:bg-gray-950/95 backdrop-blur-xl border border-gray-200 dark:border-gray-800 shadow-2xl">
+          <div className="flex-1 min-w-0 pl-1">
+            <div className="text-[11px] text-gray-500 truncate">{product.name}</div>
+            <div className="text-base font-black text-gray-900 dark:text-white leading-tight">{inr(product.price)}</div>
+          </div>
+          <a
+            href={enquiryHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Ask on WhatsApp"
+            className="w-11 h-11 rounded-xl bg-[#25D366] text-white flex items-center justify-center flex-shrink-0"
+          >
+            <MessageCircle className="w-5 h-5" />
+          </a>
+          <button
+            onClick={() => addToCart(product, quantity)}
+            className="h-11 px-4 flex items-center gap-1.5 bg-emerald-600 active:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow-lg shadow-emerald-500/25 flex-shrink-0"
+          >
+            <ShoppingCart className="w-4 h-4" /> Add to Cart
+          </button>
+        </div>
       </div>
     </div>
   );

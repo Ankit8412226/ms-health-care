@@ -41,18 +41,27 @@ const loadSimilar = cache(async (p: ApiProduct) => {
 // "<brand> price", "<brand> uses", "<brand> substitute"; the salt goes in
 // when there is room, and always in the description.
 const TITLE_MAX = 60;
+// Added by the root layout's title template.
+const BRAND_SUFFIX = " | Onco Life India";
 
-function titleFor(p: ApiProduct, substitutes: number) {
+/**
+ * Most keyword-rich title that fits in ~60 characters (what Google shows).
+ * The brand suffix is kept only when it still fits; otherwise the title is
+ * absolute — Google shows the site name above the result anyway, and the
+ * "price in India" wording is what people search.
+ */
+function titleFor(p: ApiProduct, substitutes: number): { text: string; absolute: boolean } {
   const salt = saltLabel(p.salt, p.dosage);
   const showSalt = salt && !p.name.toLowerCase().includes(salt.toLowerCase());
   const tail = substitutes > 0 ? "Substitutes" : "Side Effects";
   const options = [
-    showSalt ? `${p.name} (${salt}) – Price, Uses & ${tail}` : "",
+    showSalt ? `${p.name} (${salt}) – Price in India, Uses & ${tail}` : "",
     `${p.name} – Price in India, Uses & ${tail}`,
-    `${p.name} – Price, Uses & ${tail}`,
+    `${p.name} – Price in India & Uses`,
     `${p.name} – Price & Uses`,
   ].filter(Boolean);
-  return options.find((t) => t.length <= TITLE_MAX) ?? p.name;
+  const text = options.find((t) => t.length <= TITLE_MAX) ?? p.name;
+  return { text, absolute: text.length + BRAND_SUFFIX.length > TITLE_MAX };
 }
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
@@ -78,12 +87,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await loadProduct((await params).slug);
   if (!p) return { title: "Product not found", robots: { index: false } };
   const similar = await loadSimilar(p);
-  return pageMetadata({
-    title: titleFor(p, similar.length),
+  const title = titleFor(p, similar.length);
+  const meta = pageMetadata({
+    title: title.text,
     description: descriptionFor(p, similar.length),
     path: productHref(p),
     image: p.image || undefined,
   });
+  return title.absolute ? { ...meta, title: { absolute: title.text } } : meta;
 }
 
 export default async function Page({ params }: Props) {
@@ -122,6 +133,22 @@ export default async function Page({ params }: Props) {
         price: p.price,
         itemCondition: "https://schema.org/NewCondition",
         seller: { "@id": `${SITE_URL}/#organization` },
+        // Prepaid delivery as charged by the backend (orderController DELIVERY):
+        // free at ₹1,100+, else ₹49. COD carries a separate ₹99 fee.
+        shippingDetails: {
+          "@type": "OfferShippingDetails",
+          shippingRate: { "@type": "MonetaryAmount", value: (p.price ?? 0) >= 1100 ? 0 : 49, currency: "INR" },
+          shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
+        },
+        // From the Refund & Returns page: damaged, defective or wrong items,
+        // reported within 48 hours of delivery.
+        hasMerchantReturnPolicy: {
+          "@type": "MerchantReturnPolicy",
+          applicableCountry: "IN",
+          returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+          merchantReturnDays: 2,
+          merchantReturnLink: `${SITE_URL}/refund-returns`,
+        },
       },
       // No aggregateRating: current ratings come from seeded sample reviews
       // (backend/src/seedReviews.js). Marking those up violates Google's

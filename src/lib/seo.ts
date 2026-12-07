@@ -3,7 +3,7 @@ import { blogHref, productHref } from "@/lib/links";
 
 export const SITE_URL = "https://www.oncolifeindia.com";
 export const SITE_NAME = "Onco Life India";
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/image.png`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 
 // Server-side API base. Mirrors the client convention in AppContext.
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
@@ -62,8 +62,21 @@ async function apiGet<T>(path: string): Promise<T | null> {
   }
 }
 
+/**
+ * One product, or null when the API says it does not exist (404/400).
+ *
+ * Any other failure (API down, timeout, 5xx) throws instead of returning
+ * null: a null here makes the page a 404, and during an ISR refresh that
+ * would replace a good cached product page with "not found" and get it
+ * dropped from Google. Throwing keeps the last good page.
+ */
 export async function getProduct(idOrSlug: string): Promise<ApiProduct | null> {
-  const json = await apiGet<{ data?: ApiProduct }>(`/products/${encodeURIComponent(idOrSlug)}`);
+  const res = await fetch(`${API_URL}/products/${encodeURIComponent(idOrSlug)}`, {
+    next: { revalidate: SEO_REVALIDATE },
+  });
+  if (res.status === 404 || res.status === 400) return null;
+  if (!res.ok) throw new Error(`Product API responded ${res.status}`);
+  const json = (await res.json()) as { data?: ApiProduct };
   return json?.data ?? null;
 }
 

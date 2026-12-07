@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useApp } from "@/context/AppContext";
 import { productAlt, productHref } from "@/lib/links";
 import { Product } from "@/types";
-import { Heart, ShoppingCart, Star, Eye, ShieldCheck } from "lucide-react";
+import { Heart, ShoppingCart, Eye, ShieldCheck } from "lucide-react";
 import SafeImage from "@/components/SafeImage";
 import { IMAGE_WIDTHS } from "@/lib/imageUrl";
 
@@ -25,7 +25,7 @@ export default function ProductCard({ product }: { product: Product }) {
       {/* Discount badge */}
       {discount > 0 && (
         <div className="absolute top-3.5 left-3.5 z-10 bg-rose-500 dark:bg-rose-600 text-white text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider shadow-md shadow-rose-500/10">
-          -{discount}% OFF
+          {discount}% OFF
         </div>
       )}
 
@@ -84,14 +84,6 @@ export default function ProductCard({ product }: { product: Product }) {
           </p>
         )}
 
-        {/* Rating */}
-        <div className="flex items-center gap-1.5 mt-2">
-          <div className="flex items-center gap-0.5 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded border border-emerald-100/50 dark:border-emerald-900/30">
-            <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-            <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">{product.rating}</span>
-          </div>
-          <span className="text-[10px] text-gray-400 font-medium">({product.reviewCount} reviews)</span>
-        </div>
 
         {/* Price & Buy Action */}
         <div className="flex items-center justify-between w-full mt-4 pt-3 border-t border-gray-50 dark:border-gray-900/50">
