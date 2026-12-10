@@ -731,6 +731,18 @@ export function AppProvider({
   };
 
   // ── Auth (Real API) ───────────────────────────────────────────────────
+  // After login/signup: go back to the page that sent the user to sign in
+  // (e.g. checkout), otherwise open the dashboard.
+  const goAfterAuth = () => {
+    let next: PageName = "dashboard";
+    try {
+      const saved = sessionStorage.getItem("mscare_after_auth");
+      sessionStorage.removeItem("mscare_after_auth");
+      if (saved === "checkout" || saved === "upload" || saved === "cart") next = saved;
+    } catch {}
+    setActivePage(next);
+  };
+
   const login = async (email: string, password: string): Promise<boolean> => {
     try {
       const res = await fetch(`${API_URL}/auth/login`, {
@@ -749,7 +761,7 @@ export function AppProvider({
         };
         setUser(userData);
         localStorage.setItem("mscare_user", JSON.stringify(userData));
-        setActivePage("home");
+        goAfterAuth();
         return true;
       }
       return false;
@@ -811,7 +823,7 @@ export function AppProvider({
         };
         setUser(userData);
         localStorage.setItem("mscare_user", JSON.stringify(userData));
-        setActivePage("home");
+        goAfterAuth();
         return true;
       }
       return false;

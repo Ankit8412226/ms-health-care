@@ -106,6 +106,7 @@ export default function CheckoutPage() {
   // Redirect to Auth if not logged in
   useEffect(() => {
     if (!user) {
+      try { sessionStorage.setItem("mscare_after_auth", "checkout"); } catch {}
       setActivePage("auth");
     }
   }, [user, setActivePage]);
