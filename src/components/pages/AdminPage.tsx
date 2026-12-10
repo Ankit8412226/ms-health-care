@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
+import CancelOrderModal, { ADMIN_CANCEL_REASONS } from "@/components/ui/CancelOrderModal";
 import { useApp } from "@/context/AppContext";
 import { Order, Prescription } from "@/context/AppContext";
 import { Product, Blog } from "@/types";
@@ -19,6 +20,7 @@ import {
   Check,
   X,
   Eye,
+  EyeOff,
   Edit2,
   Trash2,
   Plus,
@@ -101,6 +103,7 @@ export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState<string>("");
 
   // Dashboard Navigation
@@ -111,6 +114,7 @@ export default function AdminPage() {
   // Local/UI Interactivity Modals
   const [selectedPrescription, setSelectedPrescription] = useState<Prescription | null>(null);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [cancellingOrderId, setCancellingOrderId] = useState<string | null>(null);
   const [selectedCustomer, setSelectedCustomer] = useState<CustomerData | null>(null);
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const [editingPrice, setEditingPrice] = useState<string>("");
@@ -1129,14 +1133,24 @@ export default function AdminPage() {
               </label>
               <div className="relative">
                 <input
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/15 focus:border-emerald-500 focus:bg-white transition-all text-slate-800 placeholder:text-slate-400 font-medium"
+                  autoComplete="current-password"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-11 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/15 focus:border-emerald-500 focus:bg-white transition-all text-slate-800 placeholder:text-slate-400 font-medium"
                 />
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
             </div>
 
@@ -1533,9 +1547,15 @@ export default function AdminPage() {
                               </button>
                               <select
                                 value={order.status}
-                                onChange={(e) => {
-                                  updateOrderStatus(order.id, e.target.value as Order["status"]);
-                                  triggerToast(`Order ${order.id} status changed to ${e.target.value}`);
+                                onChange={async (e) => {
+                                  const next = e.target.value as Order["status"];
+                                  // Cancelling needs a reason: open the popup instead of saving now.
+                                  if (next === "Cancelled") {
+                                    setCancellingOrderId(order.id);
+                                    return;
+                                  }
+                                  const err = await updateOrderStatus(order.id, next);
+                                  triggerToast(err ? err : `Order ${order.id} status changed to ${next}`);
                                 }}
                                 className="bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[10px] font-bold text-slate-650 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer"
                               >
@@ -2505,12 +2525,12 @@ export default function AdminPage() {
                       <div className="flex items-center gap-2">
                         <button
                           onClick={async () => {
-                            try {
-                              await updateOrderStatus(selectedOrder.id, undefined, "Approved");
+                            const err = await updateOrderStatus(selectedOrder.id, undefined, "Approved");
+                            if (err) {
+                              triggerToast(err);
+                            } else {
                               setSelectedOrder({ ...selectedOrder, prescriptionStatus: "Approved" });
                               triggerToast("Prescription status updated to Approved.");
-                            } catch (err) {
-                              triggerToast("Error updating prescription status.");
                             }
                           }}
                           className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-[10px] font-bold cursor-pointer transition-all"
@@ -2519,12 +2539,12 @@ export default function AdminPage() {
                         </button>
                         <button
                           onClick={async () => {
-                            try {
-                              await updateOrderStatus(selectedOrder.id, undefined, "Rejected");
+                            const err = await updateOrderStatus(selectedOrder.id, undefined, "Rejected");
+                            if (err) {
+                              triggerToast(err);
+                            } else {
                               setSelectedOrder({ ...selectedOrder, prescriptionStatus: "Rejected" });
                               triggerToast("Prescription status updated to Rejected.");
-                            } catch (err) {
-                              triggerToast("Error updating prescription status.");
                             }
                           }}
                           className="px-2.5 py-1 bg-red-50 hover:bg-red-500 text-red-500 hover:text-white border border-red-200 rounded text-[10px] font-bold cursor-pointer transition-all"
@@ -2587,6 +2607,19 @@ export default function AdminPage() {
               {/* Right Column: Live Delivery Tracking Timeline & Rider Assignment (5 spans) */}
               <div className="lg:col-span-5 space-y-6">
                 
+                {selectedOrder.status === "Cancelled" && (
+                  <div className="bg-red-50 border border-red-200 rounded-2xl p-4 text-xs text-red-700 space-y-1">
+                    <p className="font-black uppercase tracking-widest text-[10px]">
+                      Cancelled{selectedOrder.cancelledBy ? ` by ${selectedOrder.cancelledBy}` : ""}
+                      {selectedOrder.cancelledAt ? ` • ${new Date(selectedOrder.cancelledAt).toLocaleString("en-IN")}` : ""}
+                    </p>
+                    <p><strong>Reason:</strong> {selectedOrder.cancellationReason || "Not recorded (cancelled before reasons were required)"}</p>
+                    {selectedOrder.paymentStatus === "Paid" && (
+                      <p className="font-bold">⚠ This order was paid online – make sure the refund is processed.</p>
+                    )}
+                  </div>
+                )}
+
                 {/* Delivery Progress Bar & Tracking timeline */}
                 <div className="bg-slate-50 border border-slate-150 rounded-2xl p-4 space-y-4">
                   <h4 className="text-xs font-bold text-slate-450 uppercase tracking-widest flex items-center gap-1.5">
@@ -3393,6 +3426,25 @@ export default function AdminPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {cancellingOrderId && (
+        <CancelOrderModal
+          orderId={cancellingOrderId}
+          reasons={ADMIN_CANCEL_REASONS}
+          note={orders.find((o) => o.id === cancellingOrderId)?.paymentStatus === "Paid" ? "This order was paid online. Remember to process the refund." : undefined}
+          onConfirm={async (reason) => {
+            const err = await updateOrderStatus(cancellingOrderId, "Cancelled", undefined, reason);
+            if (!err) {
+              triggerToast(`Order ${cancellingOrderId} cancelled`);
+              if (selectedOrder?.id === cancellingOrderId) {
+                setSelectedOrder({ ...selectedOrder, status: "Cancelled", cancellationReason: reason, cancelledBy: "admin", cancelledAt: new Date().toISOString() });
+              }
+            }
+            return err;
+          }}
+          onClose={() => setCancellingOrderId(null)}
+        />
       )}
     </div>
   );

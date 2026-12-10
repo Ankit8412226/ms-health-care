@@ -2,13 +2,14 @@
 import { useState } from "react";
 import { useApp } from "@/context/AppContext";
 import {
-  Mail, Lock, User, Phone, ArrowRight, ShieldCheck, AlertCircle, Loader2
+  Mail, Lock, User, Phone, ArrowRight, ShieldCheck, AlertCircle, Loader2, Eye, EyeOff
 } from "lucide-react";
 
 export default function AuthPage() {
   const { login, signup, authMode, setAuthMode, otpEmail, setOtpEmail, setActivePage } = useApp();
   const [emailInput, setEmailInput] = useState("");
   const [passwordInput, setPasswordInput] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [nameInput, setNameInput] = useState("");
   const [phoneInput, setPhoneInput] = useState("");
   const [otpInput, setOtpInput] = useState("");
@@ -175,12 +176,22 @@ export default function AuthPage() {
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   required
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   value={passwordInput}
                   onChange={(e) => setPasswordInput(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full text-xs bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  autoComplete={authMode === "login" ? "current-password" : "new-password"}
+                  className="w-full text-xs bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl pl-10 pr-11 py-3 focus:outline-none focus:ring-1 focus:ring-emerald-500"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-gray-400 hover:text-emerald-600 hover:bg-gray-100 dark:hover:bg-gray-700"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
             </div>
           )}

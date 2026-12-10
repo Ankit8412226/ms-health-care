@@ -323,6 +323,44 @@ const getAllOrders = asyncHandler(async (req, res) => {
 const findOrderByRef = (ref) =>
   String(ref).startsWith('OD-') ? Order.findOne({ orderId: ref }) : Order.findById(ref);
 
+const cleanReason = (value) =>
+  typeof value === 'string' ? value.trim().slice(0, 500) : '';
+
+// Customers may cancel only before the order is handed to the courier.
+const CUSTOMER_CANCELLABLE = ['Placed', 'Processing'];
+
+/**
+ * @desc    Customer cancels their own order (reason required)
+ * @route   PUT /api/orders/:id/cancel
+ * @access  Private
+ */
+const cancelMyOrder = asyncHandler(async (req, res) => {
+  const reason = cleanReason(req.body.reason);
+  if (reason.length < 3) throw ApiError.badRequest('Please tell us why you are cancelling this order');
+
+  const order = await findOrderByRef(req.params.id);
+  if (!order) throw ApiError.notFound('Order not found');
+
+  if (order.user.toString() !== req.user._id.toString()) {
+    throw ApiError.forbidden("You cannot cancel another account's order");
+  }
+  if (!CUSTOMER_CANCELLABLE.includes(order.status) || order.awbCode) {
+    throw ApiError.badRequest('This order has already been shipped and cannot be cancelled here. Please contact support.');
+  }
+
+  order.status = 'Cancelled';
+  order.cancellationReason = reason;
+  order.cancelledBy = 'customer';
+  order.cancelledAt = new Date();
+  await order.save();
+
+  return res.status(200).json({
+    success: true,
+    message: 'Order cancelled',
+    data: order,
+  });
+});
+
 /**
  * @desc    Update order / payment / prescription status
  * @route   PUT /api/orders/:id/status
@@ -333,6 +371,15 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
 
   const order = await findOrderByRef(req.params.id);
   if (!order) throw ApiError.notFound('Order not found');
+
+  // Cancelling needs a reason, so the team can see later why an order was lost.
+  if (status === 'Cancelled' && order.status !== 'Cancelled') {
+    const reason = cleanReason(req.body.cancellationReason);
+    if (!reason) throw ApiError.badRequest('Please give a reason for cancelling this order');
+    order.cancellationReason = reason;
+    order.cancelledBy = 'admin';
+    order.cancelledAt = new Date();
+  }
 
   // Validate against the schema's own enums, so an admin typo cannot write a
   // status the storefront has no rendering for.
@@ -523,4 +570,5 @@ module.exports = {
   verifyRazorpayPayment,
   razorpayWebhook,
   updateOrderPrescription,
+  cancelMyOrder,
 };

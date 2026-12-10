@@ -9,6 +9,7 @@ const {
   verifyRazorpayPayment,
   razorpayWebhook,
   updateOrderPrescription,
+  cancelMyOrder,
 } = require('../controllers/orderController');
 const { protect, adminOnly } = require('../middleware/authMiddleware');
 const { orderValidation } = require('../middleware/validationMiddleware');
@@ -44,5 +45,9 @@ router.put('/:id/status', protect, adminOnly, updateOrderStatus);
 // Link/upload prescription to existing order
 // @route   PUT /api/orders/:id/prescription
 router.put('/:id/prescription', protect, updateOrderPrescription);
+
+// Customer cancels their own order (reason required)
+// @route   PUT /api/orders/:id/cancel
+router.put('/:id/cancel', protect, cancelMyOrder);
 
 module.exports = router;

@@ -39,6 +39,9 @@ export interface Order {
   paymentMethod: string;
   date: string;
   status: "Placed" | "Processing" | "Out for Delivery" | "Delivered" | "Cancelled";
+  cancellationReason?: string;
+  cancelledBy?: "customer" | "admin";
+  cancelledAt?: string;
   prescriptionUrl?: string;
   prescriptionStatus?: "Pending Review" | "Approved" | "Rejected";
   paymentStatus?: "Pending" | "Paid" | "Failed";
@@ -158,7 +161,8 @@ interface AppContextType {
   setAddedProduct: (product: Product | null) => void;
   products: Product[];
   loading: boolean;
-  updateOrderStatus: (orderId: string, status?: Order["status"], prescriptionStatus?: Order["prescriptionStatus"]) => void;
+  updateOrderStatus: (orderId: string, status?: Order["status"], prescriptionStatus?: Order["prescriptionStatus"], cancellationReason?: string) => Promise<string | null>;
+  cancelOrder: (orderId: string, reason: string) => Promise<string | null>;
   updatePrescriptionStatus: (rxId: string, status: Prescription["status"], extractedMedicines?: string[]) => void;
   updateProductPrice: (productId: string, price: number, regularPrice: number) => Promise<{ success: boolean; message?: string }>;
   deleteProduct: (productId: string) => Promise<{ success: boolean; message?: string }>;
@@ -563,6 +567,9 @@ export function AppProvider({
               paymentMethod: o.paymentMethod,
               date: new Date(o.createdAt).toISOString().split("T")[0],
               status: o.status,
+              cancellationReason: o.cancellationReason,
+              cancelledBy: o.cancelledBy,
+              cancelledAt: o.cancelledAt,
               prescriptionUrl: o.prescriptionUrl,
               prescriptionStatus: o.prescriptionStatus,
               paymentStatus: o.paymentStatus,
@@ -634,6 +641,9 @@ export function AppProvider({
               paymentMethod: o.paymentMethod,
               date: new Date(o.createdAt).toISOString().split("T")[0],
               status: o.status,
+              cancellationReason: o.cancellationReason,
+              cancelledBy: o.cancelledBy,
+              cancelledAt: o.cancelledAt,
               prescriptionUrl: o.prescriptionUrl,
               prescriptionStatus: o.prescriptionStatus,
               paymentStatus: o.paymentStatus,
@@ -1139,36 +1149,76 @@ export function AppProvider({
   };
 
   // ── Admin Ops (Integrated with Backend) ───────────────────────────────
-  const updateOrderStatus = async (orderId: string, status?: Order["status"], prescriptionStatus?: Order["prescriptionStatus"]) => {
+  // Returns an error message, or null when the change was saved.
+  const updateOrderStatus = async (
+    orderId: string,
+    status?: Order["status"],
+    prescriptionStatus?: Order["prescriptionStatus"],
+    cancellationReason?: string,
+  ): Promise<string | null> => {
+    if (!user || user.role !== "admin") return "Only admins can change order status.";
     try {
-      if (user && user.role === "admin") {
-        const updateBody: any = {};
-        if (status) updateBody.status = status;
-        if (prescriptionStatus) updateBody.prescriptionStatus = prescriptionStatus;
+      const updateBody: Record<string, string> = {};
+      if (status) updateBody.status = status;
+      if (prescriptionStatus) updateBody.prescriptionStatus = prescriptionStatus;
+      if (cancellationReason) updateBody.cancellationReason = cancellationReason;
 
-        await fetch(`${API_URL}/orders/${orderId}/status`, {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${user.token}`,
-          },
-          body: JSON.stringify(updateBody),
-        });
-      }
+      const res = await fetch(`${API_URL}/orders/${orderId}/status`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${user.token}`,
+        },
+        body: JSON.stringify(updateBody),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) return json.message || "Could not update the order. Please try again.";
     } catch (err) {
       console.warn("API update order status failed:", err);
+      return "Network error. Please try again.";
     }
     setOrders((prev) =>
       prev.map((o) => {
-        if (o.id === orderId) {
-          const updated = { ...o };
-          if (status) updated.status = status;
-          if (prescriptionStatus) updated.prescriptionStatus = prescriptionStatus;
-          return updated;
+        if (o.id !== orderId) return o;
+        const updated = { ...o };
+        if (status) updated.status = status;
+        if (prescriptionStatus) updated.prescriptionStatus = prescriptionStatus;
+        if (status === "Cancelled" && cancellationReason && o.status !== "Cancelled") {
+          updated.cancellationReason = cancellationReason;
+          updated.cancelledBy = "admin";
+          updated.cancelledAt = new Date().toISOString();
         }
-        return o;
+        return updated;
       })
     );
+    return null;
+  };
+
+  // Customer cancels their own order. Returns an error message, or null on success.
+  const cancelOrder = async (orderId: string, reason: string): Promise<string | null> => {
+    if (!user?.token) return "Please sign in again.";
+    try {
+      const res = await fetch(`${API_URL}/orders/${orderId}/cancel`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${user.token}`,
+        },
+        body: JSON.stringify({ reason }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) return json.message || "Could not cancel the order. Please contact support.";
+      setOrders((prev) =>
+        prev.map((o) =>
+          o.id === orderId
+            ? { ...o, status: "Cancelled", cancellationReason: reason, cancelledBy: "customer", cancelledAt: new Date().toISOString() }
+            : o
+        )
+      );
+      return null;
+    } catch {
+      return "Network error. Please try again.";
+    }
   };
 
   const attachPrescriptionToOrder = async (orderId: string, prescriptionUrl: string) => {
@@ -1527,6 +1577,7 @@ export function AppProvider({
         products,
         loading,
         updateOrderStatus,
+        cancelOrder,
         updatePrescriptionStatus,
         updateProductPrice,
         deleteProduct,

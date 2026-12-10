@@ -89,6 +89,10 @@ const orderSchema = new mongoose.Schema(
       enum: ['Placed', 'Processing', 'Out for Delivery', 'Delivered', 'Cancelled'],
       default: 'Placed',
     },
+    // Filled whenever an order moves to Cancelled (by the customer or an admin).
+    cancellationReason: { type: String, trim: true, maxlength: 500 },
+    cancelledBy: { type: String, enum: ['customer', 'admin'] },
+    cancelledAt: { type: Date },
     // ── Shiprocket shipping fields ──────────────────────────────────────
     shiprocketOrderId: { type: String },
     shiprocketShipmentId: { type: String },

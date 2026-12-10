@@ -3,6 +3,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import ProductCard from "@/components/ProductCard";
 import SliderBanner from "@/components/ui/SliderBanner";
+import CancelOrderModal, { CUSTOMER_CANCEL_REASONS } from "@/components/ui/CancelOrderModal";
 import { useState } from "react";
 import {
   Package, Upload, Heart, MapPin,
@@ -208,7 +209,8 @@ export default function DashboardPage() {
     addresses,
     deleteAddress,
     products,
-    attachPrescriptionToOrder
+    attachPrescriptionToOrder,
+    cancelOrder
   } = useApp();
 
   const router = useRouter();
@@ -223,6 +225,8 @@ export default function DashboardPage() {
   const wProducts = sourceProducts.filter((p) => wishlist.includes(p.id));
 
   const [trackingOrderId, setTrackingOrderId] = useState<string | null>(null);
+  const [cancelOrderId, setCancelOrderId] = useState<string | null>(null);
+  const cancelTarget = orders.find((o) => o.id === cancelOrderId);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
@@ -328,7 +332,14 @@ export default function DashboardPage() {
                         ))}
                       </div>
 
-                      {order.items.some(item => item.product.prescriptionRequired) && !order.prescriptionUrl && (
+                      {order.status === "Cancelled" && order.cancellationReason && (
+                        <div className="bg-red-50 dark:bg-red-950/20 border border-red-100 dark:border-red-900/40 px-4 py-3 rounded-2xl text-xs text-red-700 dark:text-red-300">
+                          <span className="font-bold">{order.cancelledBy === "admin" ? "Cancelled by Onco Life India" : "You cancelled this order"}:</span>{" "}
+                          {order.cancellationReason}
+                        </div>
+                      )}
+
+                      {order.status !== "Cancelled" && order.items.some(item => item.product.prescriptionRequired) && !order.prescriptionUrl && (
                         <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 p-4 rounded-2xl text-xs text-amber-800 dark:text-amber-300 flex flex-col gap-3">
                           <div className="flex items-start gap-2">
                             <AlertCircle className="w-4 h-4 text-amber-650 dark:text-amber-400 shrink-0 mt-0.5" />
@@ -389,6 +400,15 @@ export default function DashboardPage() {
                           <span className="text-sm font-bold text-gray-800 dark:text-white">Total: ₹{order.total}</span>
                         </div>
 
+                        <div className="flex items-center gap-2">
+                        {(order.status === "Placed" || order.status === "Processing") && !order.awbCode && (
+                          <button
+                            onClick={() => setCancelOrderId(order.id)}
+                            className="text-xs font-bold px-4 py-2 rounded-xl border border-red-200 dark:border-red-900/50 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
+                          >
+                            Cancel Order
+                          </button>
+                        )}
                         {/* Track Order Button */}
                         <button
                           onClick={() => setTrackingOrderId(order.id)}
@@ -397,6 +417,7 @@ export default function DashboardPage() {
                           <Navigation className="w-3.5 h-3.5" />
                           Track Order
                         </button>
+                        </div>
                       </div>
                     </div>
                   );
@@ -488,6 +509,16 @@ export default function DashboardPage() {
           )}
         </div>
       </div>
+
+      {cancelOrderId && (
+        <CancelOrderModal
+          orderId={cancelOrderId}
+          reasons={CUSTOMER_CANCEL_REASONS}
+          note={cancelTarget?.paymentStatus === "Paid" ? "You paid online for this order. Our team will contact you about the refund." : undefined}
+          onConfirm={(reason) => cancelOrder(cancelOrderId, reason)}
+          onClose={() => setCancelOrderId(null)}
+        />
+      )}
 
       {/* Tracking Modal */}
       {trackingOrderId && (
