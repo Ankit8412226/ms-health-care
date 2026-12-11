@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
 import { conditionHref, getConditions } from "@/lib/conditions";
 import { cheapest } from "@/lib/saltPages";
@@ -26,7 +27,14 @@ export default async function Page() {
         crumbs={[{ label: "Home", href: "/" }, { label: "Cancer Medicines" }]}
         eyebrow="Medicines by cancer type"
         title="Onco Medicines by Cancer Type"
-        intro="Onco (oncology) medicines are the medicines used to treat cancer. Choose a cancer type to see the medicines used in its treatment, grouped by how they work, with prices of every brand we stock."
+        intro={
+          <>
+            Onco (oncology) medicines are the medicines used to treat cancer. Choose a cancer type to see the medicines
+            used in its treatment, grouped by how they work, with prices of every brand we stock. Looking for a full
+            list? See the{" "}
+            <Link href="/onco-medicines" className="text-emerald-600 hover:underline font-semibold">onco medicines price list</Link>.
+          </>
+        }
         stats={[
           { label: "Cancer types", value: String(conditions.length) },
           { label: "Brands", value: brands.toLocaleString("en-IN") },

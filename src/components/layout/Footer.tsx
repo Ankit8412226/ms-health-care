@@ -101,6 +101,7 @@ export default function Footer() {
             <ul className="space-y-2.5">
               {[
                 { label: "Shop Medicines", href: "/shop" },
+                { label: "Onco Medicines Price List", href: "/onco-medicines" },
                 { label: "Cancer Medicines by Type", href: "/cancer" },
                 { label: "Medicines by Salt", href: "/salt" },
                 { label: "Shop by Manufacturer", href: "/manufacturer" },

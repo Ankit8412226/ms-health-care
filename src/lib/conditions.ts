@@ -110,3 +110,15 @@ export async function getCondition(slug: string) {
 export async function conditionsForSalt(key: string) {
   return (await getConditions()).filter((c) => c.sections.some((s) => s.entries.some((e) => e.key === key)));
 }
+
+/**
+ * Is this salt key a cancer medicine (listed on a cancer-type page, not only on
+ * the supportive-care page)? Uses the static lists only, so product pages can
+ * call it without loading the whole catalogue.
+ */
+export function isOncoSaltKey(key: string): boolean {
+  if (!key) return false;
+  return CONDITIONS.some(
+    (c) => c.slug !== "chemotherapy-side-effects" && c.sections.some((s) => s.salts.some((spec) => specMatches(spec, key)))
+  );
+}

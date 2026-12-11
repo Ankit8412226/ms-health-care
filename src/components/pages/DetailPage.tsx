@@ -25,6 +25,7 @@ export default function DetailPage({
   saltPage,
   manufacturerPage,
   content,
+  onco = false,
 }: {
   initialProduct: Product;
   similar?: Product[];
@@ -34,6 +35,8 @@ export default function DetailPage({
   manufacturerPage?: string;
   /** Description / uses / side effects, cleaned up on the server (lib/productContent). */
   content?: ProductContent;
+  /** Cancer medicine: breadcrumb goes through the Onco Medicines hub instead of Shop. */
+  onco?: boolean;
 }) {
   const { addToCart, wishlist, toggleWishlist, setActivePage, user } = useApp();
 
@@ -178,7 +181,11 @@ export default function DetailPage({
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-gray-500 mb-6">
         <Link href="/" className="hover:text-emerald-600">Home</Link>
         <span>/</span>
-        <Link href="/shop" className="hover:text-emerald-600">Shop</Link>
+        {onco ? (
+          <Link href="/onco-medicines" className="hover:text-emerald-600">Onco Medicines</Link>
+        ) : (
+          <Link href="/shop" className="hover:text-emerald-600">Shop</Link>
+        )}
         <span>/</span>
         {product.category && (
           <>

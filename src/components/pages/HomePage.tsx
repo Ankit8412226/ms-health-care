@@ -659,6 +659,9 @@ export default function HomePage() {
             <Link href="/cancer" className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md shadow-emerald-600/20 transition-colors">
               All cancer types
             </Link>
+            <Link href="/onco-medicines" className="px-6 py-2.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 font-bold rounded-xl border border-emerald-200 dark:border-emerald-800/60 transition-colors">
+              Onco medicines price list
+            </Link>
             <Link href="/salt" className="px-6 py-2.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 font-bold rounded-xl border border-emerald-200 dark:border-emerald-800/60 transition-colors">
               Medicines by salt
             </Link>

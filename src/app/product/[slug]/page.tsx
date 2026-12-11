@@ -9,6 +9,7 @@ import JsonLd from "@/components/JsonLd";
 import { mapApiProduct } from "@/lib/products";
 import { categoryHref, productHref } from "@/lib/links";
 import { buildProductContent, describesProduct } from "@/lib/productContent";
+import { isOncoSaltKey } from "@/lib/conditions";
 import { SITE_URL, clip, getProduct, getProductPage, pageMetadata, type ApiProduct } from "@/lib/seo";
 
 // Refreshed hourly (ISR). The 100 most popular products are rendered at build
@@ -114,6 +115,7 @@ export default async function Page({ params }: Props) {
   const maker = await manufacturerOf(p);
 
   const content = buildProductContent(p);
+  const onco = isOncoSaltKey(parseSalt(p.salt, p.dosage).key);
   const url = `${SITE_URL}${productHref(p)}`;
   const jsonLd = [
     {
@@ -165,7 +167,10 @@ export default async function Page({ params }: Props) {
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-        { "@type": "ListItem", position: 2, name: "Shop", item: `${SITE_URL}/shop` },
+        // Cancer medicines sit under the Onco Medicines hub; everything else under Shop.
+        onco
+          ? { "@type": "ListItem", position: 2, name: "Onco Medicines", item: `${SITE_URL}/onco-medicines` }
+          : { "@type": "ListItem", position: 2, name: "Shop", item: `${SITE_URL}/shop` },
         ...(p.category
           ? [{ "@type": "ListItem", position: 3, name: p.categoryName || p.category, item: `${SITE_URL}${categoryHref(p.category)}` }]
           : []),
@@ -184,6 +189,7 @@ export default async function Page({ params }: Props) {
         saltPage={saltGroup ? { href: saltHref(saltGroup.slug), label: saltGroup.label, brands: saltGroup.products.length } : undefined}
         manufacturerPage={maker ? manufacturerHref(maker.slug) : undefined}
         content={content}
+        onco={onco}
       />
     </>
   );

@@ -28,8 +28,8 @@ export const CONDITIONS: Condition[] = [
     sections: [
       {
         title: "Hormone therapy",
-        note: "For hormone receptor-positive (HR+) breast cancer. They block oestrogen or lower its levels.",
-        salts: ["tamoxifen", "anastrozole", "letrozole", "exemestane", "fulvestrant"],
+        note: "For hormone receptor-positive (HR+) breast cancer. Most block oestrogen or lower its levels; megestrol is a progestin used in later lines of treatment.",
+        salts: ["tamoxifen", "anastrozole", "letrozole", "exemestane", "fulvestrant", "megestrol"],
       },
       {
         title: "Targeted therapy",
@@ -107,6 +107,16 @@ export const CONDITIONS: Condition[] = [
         salts: ["gefitinib", "erlotinib", "afatinib"],
       },
       {
+        title: "ALK/ROS1-targeted therapy",
+        note: "For non-small cell lung cancer with an ALK or ROS1 gene change, found on biomarker testing.",
+        salts: ["crizotinib"],
+      },
+      {
+        title: "Immunotherapy",
+        note: "Immune checkpoint (PD-1) inhibitors, which help the immune system attack cancer cells.",
+        salts: ["nivolumab"],
+      },
+      {
         title: "Chemotherapy",
         note: "Used for both NSCLC and SCLC, usually as a combination of two medicines.",
         salts: [
@@ -138,7 +148,7 @@ export const CONDITIONS: Condition[] = [
       {
         title: "Acute myeloid leukaemia (AML) & MDS",
         note: "Chemotherapy and hypomethylating agents; arsenic trioxide is used in acute promyelocytic leukaemia (APL).",
-        salts: ["cytarabine", "azacitidine", "decitabine", "arsenic trioxide"],
+        salts: ["cytarabine", "azacitidine", "decitabine", "venetoclax", "arsenic trioxide"],
       },
       {
         title: "Acute lymphoblastic leukaemia (ALL)",
@@ -148,7 +158,7 @@ export const CONDITIONS: Condition[] = [
       {
         title: "Chronic lymphocytic leukaemia (CLL) & other chronic leukaemias",
         note: "Targeted tablets, chemotherapy and antibodies; cladribine is used in hairy cell leukaemia.",
-        salts: ["ibrutinib", "acalabrutinib", "chlorambucil", "bendamustine", "fludarabine", "rituximab", "cladribine"],
+        salts: ["ibrutinib", "acalabrutinib", "venetoclax", "chlorambucil", "bendamustine", "fludarabine", "rituximab", "cladribine"],
       },
     ],
   },
@@ -205,7 +215,7 @@ export const CONDITIONS: Condition[] = [
       {
         title: "Chemotherapy for Hodgkin lymphoma",
         note: "Used in standard Hodgkin lymphoma combinations.",
-        salts: ["bleomycin", "dacarbazine", "procarbazine"],
+        salts: ["bleomycin", "dacarbazine", "procarbazine", "ifosfamide"],
       },
       {
         title: "Stem cell transplant support",
@@ -249,6 +259,11 @@ export const CONDITIONS: Condition[] = [
         salts: ["sunitinib", "pazopanib", "axitinib", "cabozantinib", "lenvatinib", "everolimus", "sorafenib"],
       },
       {
+        title: "Immunotherapy",
+        note: "Immune checkpoint (PD-1) inhibitors, used alone or with targeted therapy for advanced kidney cancer.",
+        salts: ["nivolumab"],
+      },
+      {
         title: "Anti-angiogenic therapy",
         note: "Given as an infusion.",
         salts: ["bevacizumab"],
@@ -275,7 +290,7 @@ export const CONDITIONS: Condition[] = [
       {
         title: "Targeted therapy",
         note: "For advanced colorectal cancer.",
-        salts: ["bevacizumab", "regorafenib"],
+        salts: ["bevacizumab", "regorafenib", "cetuximab"],
       },
     ],
   },
@@ -360,6 +375,11 @@ export const CONDITIONS: Condition[] = [
         title: "Chemotherapy",
         note: "Often given with radiotherapy, or as combinations for advanced cancer.",
         salts: ["cisplatin", "carboplatin", "docetaxel", "=paclitaxel", "fluorouracil", "methotrexate"],
+      },
+      {
+        title: "Targeted therapy",
+        note: "EGFR antibodies, usually given along with radiotherapy or chemotherapy.",
+        salts: ["cetuximab"],
       },
     ],
   },
