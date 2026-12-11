@@ -239,6 +239,27 @@ const placeOrder = asyncHandler(async (req, res) => {
   // Razorpay signature verifies here, on the server.
   if (isCod) {
     order.paymentStatus = 'Pending';
+
+    // Double-click guard: if the same customer placed the exact same COD order
+    // in the last 2 minutes, return that order instead of creating another.
+    // (On 10 Dec one slow checkout produced 9 identical orders.)
+    const itemsKey = (items) =>
+      items.map((i) => `${String(i.product)}x${i.quantity}`).sort().join('|');
+    const recent = await Order.find({
+      user: req.user._id,
+      paymentMethod: order.paymentMethod,
+      total: order.total,
+      status: { $ne: 'Cancelled' },
+      createdAt: { $gte: new Date(Date.now() - 2 * 60 * 1000) },
+    }).sort({ createdAt: -1 });
+    const duplicate = recent.find((o) => itemsKey(o.items) === itemsKey(order.items));
+    if (duplicate) {
+      return res.status(201).json({
+        success: true,
+        message: 'Order placed successfully!',
+        data: duplicate,
+      });
+    }
   } else {
     const verified = razorpaySignatureIsValid({
       orderId: paymentDetails?.razorpayOrderId,

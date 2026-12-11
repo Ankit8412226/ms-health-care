@@ -41,6 +41,8 @@ export default function CheckoutPage() {
   const [selectedRxUrl, setSelectedRxUrl] = useState("");
   const [isAddrModalOpen, setIsAddrModalOpen] = useState(false);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
+  // Set synchronously so a fast double/triple click cannot place the order twice.
+  const placingRef = useRef(false);
 
   // Inline prescription upload, so checkout is never left mid-flow.
   const [rxUploading, setRxUploading] = useState(false);
@@ -144,16 +146,24 @@ export default function CheckoutPage() {
   };
 
   const handlePlaceOrder = async () => {
+    if (placingRef.current) return;
     if (!selectedAddrId) {
       alert("Please add a delivery address first.");
       return;
     }
 
     if (selectedPayment === "cod") {
-      // placeOrder now reports failure instead of silently faking a placed
-      // order, so surface anything that goes wrong.
-      const res = await placeOrder(selectedAddrId, selectedPayment, selectedRxUrl);
-      if (!res.success) alert(res.message || "Could not place your order. Please try again.");
+      placingRef.current = true;
+      setIsProcessingPayment(true);
+      try {
+        // placeOrder reports failure instead of silently faking a placed
+        // order, so surface anything that goes wrong.
+        const res = await placeOrder(selectedAddrId, selectedPayment, selectedRxUrl);
+        if (!res.success) alert(res.message || "Could not place your order. Please try again.");
+      } finally {
+        placingRef.current = false;
+        setIsProcessingPayment(false);
+      }
       return;
     }
 
@@ -491,7 +501,7 @@ export default function CheckoutPage() {
               {isProcessingPayment ? (
                 <>
                   <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                  Processing Payment...
+                  {selectedPayment === "cod" ? "Placing your order..." : "Processing Payment..."}
                 </>
               ) : requiresRx && !selectedRxUrl ? (
                 "Place Order (Needs Rx for Delivery)"
