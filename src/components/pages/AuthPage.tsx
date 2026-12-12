@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useApp } from "@/context/AppContext";
+import GoogleSignInButton from "@/components/ui/GoogleSignInButton";
 import {
   Mail, Lock, User, Phone, ArrowRight, ShieldCheck, AlertCircle, Loader2, Eye, EyeOff
 } from "lucide-react";
@@ -228,6 +229,10 @@ export default function AuthPage() {
             )}
           </button>
         </form>
+
+        {(authMode === "login" || authMode === "signup") && (
+          <GoogleSignInButton text={authMode === "signup" ? "signup_with" : "continue_with"} onError={setValidationError} />
+        )}
 
         <div className="text-center text-xs">
           {authMode === "login" && (

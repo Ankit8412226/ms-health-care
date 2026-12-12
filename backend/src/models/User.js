@@ -15,14 +15,30 @@ const userSchema = new mongoose.Schema(
       trim: true,
       lowercase: true,
     },
+    // Accounts created with "Sign in with Google" have no password and no
+    // phone; the phone is collected on the delivery address instead.
+    googleId: {
+      type: String,
+      index: { unique: true, sparse: true },
+    },
     password: {
       type: String,
-      required: [true, 'Please provide a password'],
+      required: [
+        function () {
+          return !this.googleId;
+        },
+        'Please provide a password',
+      ],
       minlength: [6, 'Password must be at least 6 characters'],
     },
     phone: {
       type: String,
-      required: [true, 'Please provide a phone number'],
+      required: [
+        function () {
+          return !this.googleId;
+        },
+        'Please provide a phone number',
+      ],
       trim: true,
     },
     role: {
@@ -52,6 +68,8 @@ userSchema.pre('save', async function (next) {
 
 // Compare password instance method
 userSchema.methods.matchPassword = async function (enteredPassword) {
+  // Google-only accounts have no password, so no password can match.
+  if (!this.password || typeof enteredPassword !== 'string') return false;
   return await bcrypt.compare(enteredPassword, this.password);
 };
 

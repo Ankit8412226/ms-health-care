@@ -12,6 +12,11 @@ const orderItemSchema = new mongoose.Schema({
     required: true,
     min: [1, 'Quantity must be at least 1'],
   },
+  // Snapshot at the time of the order, so a later price or name change in the
+  // catalogue does not rewrite old orders. Missing on orders before 12 Dec 2026.
+  name: { type: String },
+  price: { type: Number, min: 0 },
+  regularPrice: { type: Number, min: 0 },
 }, { _id: false });
 
 const orderAddressSchema = new mongoose.Schema({

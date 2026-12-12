@@ -37,6 +37,12 @@ module.exports = {
   jwtSecret: process.env.JWT_SECRET || 'supersecretkeyformedicalcareapp123!',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '30d',
 
+  // OAuth client IDs whose Google ID tokens we accept ("Sign in with Google").
+  // Comma-separated: the Web client ID (used by the website and the Android
+  // app), plus the iOS client ID if the iPhone app enables Google sign-in.
+  // Empty means Google sign-in is switched off.
+  googleClientIds: list(process.env.GOOGLE_CLIENT_IDS),
+
   // Browser origins allowed to call this API. Empty means "reflect any
   // origin", which is what the API did before and keeps preview deployments
   // working; set CORS_ORIGINS to lock it down.

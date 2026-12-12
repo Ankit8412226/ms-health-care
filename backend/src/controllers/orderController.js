@@ -117,7 +117,13 @@ const buildOrder = async (user, { addressId, items, paymentMethod, prescriptionU
     const quantity = quantities.get(String(product._id));
     subtotal += product.price * quantity;
     productDiscount += (product.regularPrice - product.price) * quantity;
-    orderItems.push({ product: product._id, quantity });
+    orderItems.push({
+      product: product._id,
+      quantity,
+      name: product.name,
+      price: product.price,
+      regularPrice: product.regularPrice,
+    });
   }
 
   // 3. Prescription is optional at checkout. Orders for prescription-only

@@ -114,6 +114,8 @@ interface AppContextType {
   toggleWishlist: (productId: string) => void;
   user: { name: string; email: string; phone: string; token?: string; role?: string } | null;
   login: (email: string, password: string) => Promise<boolean>;
+  /** Sign in with a Google ID token. Returns an error message, or null on success. */
+  loginWithGoogle: (idToken: string) => Promise<string | null>;
   adminLogin: (email: string, password: string) => Promise<boolean>;
   logout: () => void;
   signup: (name: string, email: string, phone: string, password: string) => Promise<boolean>;
@@ -550,9 +552,9 @@ export function AppProvider({
               items: o.items.map((item: any) => ({
                 product: {
                   id: item.product?._id || item.product?.id || "",
-                  name: item.product?.name || "Unknown Product",
-                  price: item.product?.price || 0,
-                  regularPrice: item.product?.regularPrice || 0,
+                  name: item.name || item.product?.name || "Unknown Product",
+                  price: item.price ?? item.product?.price ?? 0,
+                  regularPrice: item.regularPrice ?? item.product?.regularPrice ?? 0,
                   image: item.product?.image || "",
                   brand: item.product?.brand || "",
                   prescriptionRequired: item.product?.prescriptionRequired || false,
@@ -624,9 +626,9 @@ export function AppProvider({
               items: o.items.map((item: any) => ({
                 product: {
                   id: item.product?._id || item.product?.id || "",
-                  name: item.product?.name || "Unknown Product",
-                  price: item.product?.price || 0,
-                  regularPrice: item.product?.regularPrice || 0,
+                  name: item.name || item.product?.name || "Unknown Product",
+                  price: item.price ?? item.product?.price ?? 0,
+                  regularPrice: item.regularPrice ?? item.product?.regularPrice ?? 0,
                   image: item.product?.image || "",
                   brand: item.product?.brand || "",
                   prescriptionRequired: item.product?.prescriptionRequired || false,
@@ -777,6 +779,33 @@ export function AppProvider({
       return false;
     } catch {
       return false;
+    }
+  };
+
+  const loginWithGoogle = async (idToken: string): Promise<string | null> => {
+    try {
+      const res = await fetch(`${API_URL}/auth/google`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken }),
+      });
+      const json = await res.json();
+      if (json.success && json.data) {
+        const userData = {
+          name: json.data.name,
+          email: json.data.email,
+          phone: json.data.phone || "",
+          token: json.data.token,
+          role: json.data.role,
+        };
+        setUser(userData);
+        localStorage.setItem("mscare_user", JSON.stringify(userData));
+        goAfterAuth();
+        return null;
+      }
+      return json.message || "Google sign-in failed. Please try again.";
+    } catch {
+      return "Could not reach the server. Please check your internet and try again.";
     }
   };
 
@@ -1550,6 +1579,7 @@ export function AppProvider({
         toggleWishlist,
         user,
         login,
+        loginWithGoogle,
         adminLogin,
         logout,
         signup,

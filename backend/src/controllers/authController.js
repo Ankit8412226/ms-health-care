@@ -3,6 +3,9 @@ const User = require('../models/User');
 const env = require('../config/env');
 const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
+const { OAuth2Client } = require('google-auth-library');
+
+const googleClient = new OAuth2Client();
 
 const generateToken = (id) =>
   jwt.sign({ id }, env.jwtSecret, { expiresIn: env.jwtExpiresIn });
@@ -14,6 +17,7 @@ const authPayload = (user) => ({
   email: user.email,
   phone: user.phone,
   role: user.role,
+  hasPassword: Boolean(user.password),
   token: generateToken(user._id),
 });
 
@@ -101,6 +105,84 @@ const loginAdmin = asyncHandler(async (req, res) => {
  * @route   GET /api/auth/me
  * @access  Private
  */
+/**
+ * @desc    Delete the signed-in customer's account (needs the password again).
+ *          Removes the login and saved addresses. Orders and prescriptions stay
+ *          as pharmacy records but are no longer linked to a login.
+ *          Required by the App Store / Play Store for apps with sign-up.
+ * @route   DELETE /api/auth/me
+ * @access  Private
+ */
+const deleteMe = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id);
+  if (!user) throw ApiError.notFound('Account not found');
+  if (user.role === 'admin') throw ApiError.forbidden('Admin accounts cannot be deleted from the app');
+  if (user.password) {
+    if (!req.body?.password || !(await user.matchPassword(req.body.password))) {
+      throw ApiError.unauthorized('Incorrect password');
+    }
+  } else if (req.body?.confirm !== 'DELETE') {
+    // Google-only account: no password to check, so ask for typed confirmation.
+    throw ApiError.badRequest('Type DELETE to confirm');
+  }
+
+  const Address = require('../models/Address');
+  await Address.deleteMany({ user: user._id });
+  await User.deleteOne({ _id: user._id });
+
+  return res.status(200).json({ success: true, message: 'Your account has been deleted' });
+});
+
+/**
+ * @desc    Sign in (or sign up) with a Google ID token
+ * @route   POST /api/auth/google
+ * @access  Public
+ *
+ * The client (website button or Android app) gets an ID token from Google and
+ * sends it here. We verify its signature, expiry and audience with Google's
+ * library, so the email in it is trustworthy. An existing account with the
+ * same verified email is linked to the Google account.
+ */
+const googleLogin = asyncHandler(async (req, res) => {
+  if (!env.googleClientIds.length) {
+    throw new ApiError(503, 'Google sign-in is not available right now');
+  }
+  const idToken = req.body?.idToken;
+  if (typeof idToken !== 'string' || idToken.length < 20 || idToken.length > 5000) {
+    throw ApiError.badRequest('Missing Google sign-in token');
+  }
+
+  let payload;
+  try {
+    const ticket = await googleClient.verifyIdToken({ idToken, audience: env.googleClientIds });
+    payload = ticket.getPayload();
+  } catch {
+    throw ApiError.unauthorized('Google sign-in failed. Please try again.');
+  }
+  if (!payload?.sub || !payload.email || payload.email_verified !== true) {
+    throw ApiError.unauthorized('Your Google account email is not verified');
+  }
+
+  const email = payload.email.toLowerCase().trim();
+  let user = await User.findOne({ $or: [{ googleId: payload.sub }, { email }] });
+
+  if (user) {
+    // Admin accounts must keep using the password login.
+    if (user.role === 'admin') {
+      throw ApiError.forbidden('Please sign in with your email and password');
+    }
+    if (!user.googleId) {
+      user.googleId = payload.sub;
+      await user.save();
+    }
+    return res.status(200).json({ success: true, data: authPayload(user) });
+  }
+
+  const name = String(payload.name || email.split('@')[0]).trim().slice(0, 80);
+  user = await User.create({ name, email, googleId: payload.sub, role: 'user' });
+  return res.status(201).json({ success: true, data: { ...authPayload(user), isNew: true } });
+});
+
 const getMe = asyncHandler(async (req, res) =>
   res.status(200).json({
     success: true,
@@ -119,4 +201,6 @@ module.exports = {
   loginUser,
   loginAdmin,
   getMe,
+  deleteMe,
+  googleLogin,
 };
